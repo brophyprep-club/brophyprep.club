@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>brophyprep.club · Clubs at Brophy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<div class="strip"><div class="wrap"><span>Brophy College Preparatory · Clubs</span><span class="hide-s">Pilot · Winter 2026–27</span></div></div>
+<header><div class="wrap">
+  <a class="mark" href="#top"><span class="seal">B</span>brophyprep<b>.club</b></a>
+  <nav><a href="#all">Clubs</a><a href="#how">How it works</a><a href="#manage">Manage</a><a href="#start">Start a site</a></nav>
+  <button class="btn" id="signin"><svg class="g" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.2 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.600z"/><path fill="#FBBC05" d="M10.4 28.7A14.500 14.500 0 0 1 9.5 24c0-1.600.3-3.200.8-4.700l-7.800-6.100A24 24 0 0 0 0 24c0 3.900.9 7.500 2.600 10.800l7.800-6.100z"/><path fill="#34A853" d="M24 48c6.200 0 11.500-2.100 15.300-5.600l-7.600-5.900c-2.100 1.400-4.800 2.300-7.700 2.300-6.400 0-11.800-4.100-13.600-9.800l-7.800 6.100C6.500 42.600 14.600 48 24 48z"/></svg>Sign in</button>
+</div></header>
+
+<main id="top">
+<div class="wrap">
+  <div class="hero">
+    <h1>Every Brophy club, <i>one address.</i></h1>
+    <p class="lede">The home for all <b id="n1"></b> clubs at Brophy. Find one, see when and where it meets, and show up.</p>
+    <div class="herobtns"><a class="btn primary" href="#all">Browse all clubs</a><a class="btn" href="#start">Set up your club's page</a></div>
+  </div>
+  <div class="sechead" id="clubs"><h2 class="h2s">Clubs with their own site</h2><span class="note" id="n2"></span></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<section id="all"><div class="wrap">
+  <div class="kicker">Directory</div>
+  <h2>All <span id="n3"></span> clubs.</h2>
+  <div class="find">
+    <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="text" placeholder="Search by name, room or interest" aria-label="Search clubs"></div>
+    <div class="seg" id="per"><button aria-pressed="true" data-p="">Any period</button><button aria-pressed="false" data-p="C1">C1</button><button aria-pressed="false" data-p="C2">C2</button></div>
+  </div>
+  <div class="chips" id="chips" style="margin-top:12px"></div>
+  <div class="count note" id="count"></div>
+  <div class="dir" id="dir"></div>
+</div></section>
+
+<dialog id="dlg"><div id="dlgin"></div></dialog>
+<dialog id="signdlg"><div class="signin"><button class="x" aria-label="Close" onclick="signdlg.close()">×</button>
+  <span class="seal">B</span><h3>Sign in</h3><p>Use your Brophy Google account.</p><div id="gbtn"></div><div class="err" id="signerr"></div></div></dialog>
+
+<section id="how"><div class="wrap">
+  <div class="kicker">How it works</div>
+  <h2>Three ways to get a club page.</h2>
+  <p class="sub">Each one lives at <span class="mono">brophyprep.club/yourclub</span>.</p>
+  <div class="ways">
+    <div class="way"><div class="l">A</div><h3>Use a Google Site</h3><p>Build it in Google Sites like you already do, then paste the link. We copy it to your address here and keep the copy fresh.</p><div class="who">Easiest · no code · 10 minutes</div></div>
+    <div class="way"><div class="l">B</div><h3>Have AI build it</h3><p>We give you a starter repo. It holds the instructions, so any AI you hand it to builds a site that fits, with the link back home already in the footer.</p><div class="who">Best looking · a GitHub account</div></div>
+    <div class="way"><div class="l">C</div><h3>Bring your own</h3><p>Already have a site, or want to code one yourself? Keep your own repo and follow a one-page checklist.</p><div class="who">Full control · for people who code</div></div>
+  </div>
+  <div class="steps"><span>1 · Sign in with Google</span>→<span>2 · Send the form</span>→<span>3 · An admin approves the club</span>→<span>4 · Live</span>→<span>5 · Edit any time</span></div>
+</div></section>
+
+<section id="manage"><div class="wrap">
+  <div class="kicker">Signed in</div>
+  <h2>Run your own page.</h2>
+  <p class="sub">Teachers and student leaders manage their club after signing in with Google. Sample screens below.</p>
+  <div class="demo"><span class="note">View as</span>
+    <div class="seg" id="seg"><button aria-pressed="false" data-r="visitor">Visitor</button><button aria-pressed="true" data-r="leader">Club leader or teacher</button><button aria-pressed="false" data-r="admin">Admin</button><button aria-pressed="false" data-r="me" id="segme" hidden>You</button></div>
+  </div>
+  <div class="panel" id="panel"></div>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <div class="kicker">Start a site</div>
+  <h2>Set up your club's page.</h2>
+  <p class="sub">A student leader or the club's teacher can send this. An admin approves the club once, then it's yours to run.</p>
+  <div class="formgrid">
+    <form id="f">
+      <label>Club name<input type="text" id="name" required placeholder="Chess Club"></label>
+      <div class="addr" id="addr">brophyprep.club/<b>yourclub</b></div>
+      <label>Teacher moderator's email<input type="email" required placeholder="name@brophyprep.org"></label>
+      <label>Other students who can edit <span class="opt">(school emails, separated by commas)</span><input type="text" placeholder="jsmith27@brophybroncos.org, …"></label>
+      <div><div class="lab">How will you build it?</div>
+        <div class="opts" id="way">
+          <label><input type="radio" name="w" value="a" checked>A<small>Google Site</small></label>
+          <label><input type="radio" name="w" value="b">B<small>AI builds it</small></label>
+          <label><input type="radio" name="w" value="c">C<small>My own</small></label>
+        </div></div>
+      <div id="fa"><label>Link to your Google Site <span class="opt">(can add later)</span><input type="url" placeholder="https://sites.google.com/…"></label></div>
+      <div id="fbc" hidden>
+        <div class="lab">Where does the code live?</div>
+        <div class="opts two" id="repo">
+          <label><input type="radio" name="r" value="new" checked>Give us a repo<small>We make one, set up and shared with you</small></label>
+          <label><input type="radio" name="r" value="own">Use our own repo<small>You already have a site on GitHub</small></label>
+        </div>
+        <div id="fown" hidden style="margin-top:16px"><label>Your repo<input type="text" placeholder="github.com/you/your-club-site"></label></div>
+        <label style="margin-top:16px">Your GitHub username<input type="text" placeholder="octocat"></label>
+        <label style="margin-top:16px">Others who need full access <span class="opt">(GitHub usernames, separated by commas)</span><input type="text" placeholder="username1, username2"></label>
+      </div>
+      <button class="btn primary big">Send for approval</button>
+      <div class="sent" id="sent">Sent. An admin will look at it and email you. (Concept page: nothing was actually sent.)</div>
+    </form>
+    <div>
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i>&nbsp;brophyprep.club/<span id="addr2">yourclub</span></div>
+        <div class="page"><a class="back" href="#top"><span class="seal sm">B</span>brophyprep.club</a></div>
+      </div>
+      <p class="note" style="margin-top:14px">The link back home sits at the bottom middle of the page. Starter repos come with it. For Google Sites and your own site it's a nice extra, not a rule.</p>
+      <p class="note">One line adds it: <code>&lt;script src="https://brophyprep.club/back.js"&gt;&lt;/script&gt;</code></p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span class="mark"><span class="seal">B</span>brophyprep<b>.club</b></span>
+  <span>Clubs at Brophy College Preparatory · 4701 N Central Ave, Phoenix</span>
+  <span>The school's main site is <a href="https://www.brophyprep.org">brophyprep.org</a></span>
+</div></footer>
+<div class="toast" id="toast"></div>
+
+<script src="clubs.js"></script>
+<script>
+const CAT={"STEM & build":"#2a72a0","Service & justice":"#2d7045","Culture & faith":"#6450ab","Arts & media":"#b9348a","Business & civics":"#98701c","Sports & outdoors":"#b0532a","Games & hobbies":"#4a6a7a"};
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mono=n=>{const w=n.replace(/\([^)]*\)/g,"").replace(/\b(Brophy|The|Club|of|and|for|de)\b/g,"").match(/[A-Za-z0-9]+/g)||["?"];return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
+const badge=(k,cls="")=>k.logo?`<img class="logo ${cls}" src="${k.logo}" alt="">`:`<span class="logo mono ${cls}" style="--b:${CAT[k.cat]}">${mono(k.name)}</span>`;
+const meets=k=>[k.per&&"Meets "+k.per,k.room].filter(Boolean).join(" · ");
+["#n1","#n3"].forEach(s=>$(s).textContent=CLUBS.length);
+
+/* clubs with a site: picture cards */
+const sited=CLUBS.filter(k=>k.url);
+$("#n2").textContent=sited.length+" so far";
+let MIR=false, CFG={}, ME=null;
+const siteHref=k=>MIR?`/${k.slug}/`:k.url, siteTarget=()=>MIR?"":' target="_blank" rel="noopener"';
+function drawCards(){$("#grid").innerHTML=sited.map(k=>`<a class="club" style="--b:${CAT[k.cat]}" href="${siteHref(k)}"${siteTarget()}>
+  <div class="pic"><img src="${k.img}" alt="${esc(k.name)} website" loading="lazy"></div>
+  <div class="body">${badge(k)}<h3>${esc(k.name)}</h3><p class="clamp">${esc(k.blurb)}</p>
+  <div class="path"><span>brophyprep.club/<b>${k.slug}</b></span><span class="arrow">→</span></div></div></a>`).join("")
+  +`<a class="club ghost" style="--b:var(--red)" href="#start"><div><h3>Your club here</h3><p>Every club on the list below can have a page. Setting one up takes about ten minutes.</p><div class="path"><span>Start a site <span class="arrow">→</span></span></div></div></a>`;}
+drawCards();
+
+/* the full directory */
+let cat="All", per="";
+function draw(){
+  const q=$("#q").value.trim().toLowerCase();
+  const list=CLUBS.filter(k=>(cat==="All"||k.cat===cat)&&(!per||k.per===per)&&(k.name+" "+k.blurb+" "+k.room+" "+k.cat).toLowerCase().includes(q));
+  $("#count").textContent=list.length===CLUBS.length?"":list.length+" of "+CLUBS.length+" clubs";
+  $("#dir").innerHTML=list.map(k=>`<button class="item" data-s="${k.slug}" style="--b:${CAT[k.cat]}">${badge(k,"inl")}
+    <span class="it"><b>${esc(k.name)}</b><small>${esc(meets(k))}</small><span class="clamp">${esc(k.blurb)}</span></span>${k.url?'<span class="has">Site</span>':''}</button>`).join("")
+    ||`<div class="empty">No club matches that. <a href="#start">Start one</a>.</div>`;
+}
+$("#chips").innerHTML=["All",...Object.keys(CAT)].map(c=>`<button class="chip" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
+$("#chips").onclick=e=>{if(!e.target.matches(".chip"))return;cat=e.target.textContent;
+  document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.textContent===cat));draw()};
+$("#per").onclick=e=>{if(e.target.dataset.p===undefined)return;per=e.target.dataset.p;
+  document.querySelectorAll("#per button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===per));draw()};
+$("#q").oninput=draw; draw();
+
+/* club detail */
+$("#dir").onclick=e=>{const b=e.target.closest(".item");if(!b)return;const k=CLUBS.find(c=>c.slug===b.dataset.s);
+  $("#dlgin").innerHTML=`<button class="x" aria-label="Close" onclick="dlg.close()">×</button>
+   <div class="dh" style="--b:${CAT[k.cat]}">${badge(k,"inl big")}<div><span class="tagc">${esc(k.cat)}</span><h3>${esc(k.name)}</h3></div></div>
+   <dl><div><dt>Meets</dt><dd>${k.per||"Ask the moderator"}</dd></div><div><dt>Where</dt><dd>${esc(k.room)||"TBD"}</dd></div>${k.mod?`<div><dt>Moderator</dt><dd>${esc(k.mod)}</dd></div>`:""}</dl>
+   <p>${esc(k.blurb)}</p>
+   <div class="addr">brophyprep.club/<b>${k.slug}</b></div>
+   <div class="da">${k.url?`<a class="btn primary" href="${siteHref(k)}"${siteTarget()}>Visit the site →</a>`:`<button class="btn primary" onclick="claim('${k.slug}')">Run this club? Set up its page</button>`}<button class="btn" onclick="dlg.close()">Close</button></div>`;
+  $("#dlg").showModal()};
+$("#dlg").onclick=e=>{if(e.target===$("#dlg"))$("#dlg").close()};
+function claim(s){const k=CLUBS.find(c=>c.slug===s);$("#dlg").close();$("#name").value=k.name;$("#addr").innerHTML=`brophyprep.club/<b>${k.slug}</b>`;$("#addr2").textContent=k.slug;$("#start").scrollIntoView()}
+
+/* signed-in sample views */
+let assets={logo:"img/fpv-logo.svg",card:"img/fpv-card.jpg"};
+function upAsset(inp,which){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{assets[which]=r.result;showRole('leader');
+  document.querySelectorAll(which==="logo"?'#grid a[href*="brophy-fpv-club"] .logo, .item[data-s=fpv] .logo':'#grid a[href*="brophy-fpv-club"] .pic img').forEach(i=>i.src=r.result);
+  toast("Updated on this page only. (Concept: nothing was uploaded.)")};r.readAsDataURL(f)}
+let editors=["you@brophybroncos.org","teacher@brophyprep.org"];
+const VIEWS={
+ visitor:()=>`<div class="row"><div class="t"><b>Anyone can look around.</b><small>Sign in with your Brophy Google account to manage a club page or start one.</small></div><button class="btn sm" onclick="openSignin()">Sign in with Google</button></div>`,
+ me:()=>{const mine=ME.clubs.map(s=>CLUBS.find(c=>c.slug===s)).filter(Boolean);
+  return `<div class="row"><div class="t"><b>Signed in as ${esc(ME.name)}</b><small>${esc(ME.email)} · ${ME.role==="admin"?"Site admin":ME.role==="teacher"?"Teacher":"Student"}</small></div><button class="btn sm" onclick="signOut()">Sign out</button></div>`
+  +(mine.length?mine.map(k=>`<div class="row" style="--b:${CAT[k.cat]}">${badge(k,"inl")}<div class="t"><b>${esc(k.name)}</b><small>brophyprep.club/${k.slug}</small></div>${k.url?`<span class="pill ok">Live</span><a class="btn sm" href="${siteHref(k)}">View site</a>`:`<button class="btn sm primary" onclick="claim('${k.slug}')">Set up its page</button>`}</div>`).join("")
+   :`<div class="row"><div class="t"><b>No club is linked to this account yet.</b><small>If you lead or moderate one, set up its page below and an admin will link you.</small></div><a class="btn sm" href="#start">Start a site</a></div>`)},
+ leader:()=>`<div class="row"><img class="logo inl" src="img/fpv-logo.svg" alt=""><div class="t"><b>FPV Club</b><small>brophyprep.club/fpv</small></div><span class="pill ok">Live</span><a class="btn sm primary" href="edit/fpv/">Edit the text</a><a class="btn sm" href="https://elmagoct.github.io/brophy-fpv-club/" target="_blank" rel="noopener">View site</a></div>
+  <div class="row"><div class="t"><b>Club assets</b><small>Your logo and the picture on your card. Upload them here, or keep <span class="mono">logo</span> and <span class="mono">card</span> files in a <span class="mono">brophyprep</span> folder of your repo and pull them in.</small>
+    <div class="assets"><figure><img id="aLogo" src="${assets.logo}" alt="Logo"><figcaption>Logo</figcaption></figure><figure class="wide"><img id="aCard" src="${assets.card}" alt="Card picture"><figcaption>Card picture</figcaption></figure></div></div>
+    <label class="btn sm">Upload logo<input type="file" accept="image/*" hidden onchange="upAsset(this,'logo')"></label>
+    <label class="btn sm">Upload picture<input type="file" accept="image/*" hidden onchange="upAsset(this,'card')"></label>
+    <button class="btn sm" onclick="toast('Concept page: this would copy logo and card from the club\'s GitHub repo.')">Pull from GitHub</button></div>
+  <div class="row"><div class="t"><b>Who can edit</b><small>Add another student or teacher by school email.</small>
+    <div class="people">${editors.map((e,i)=>`<span class="person">${e}${i>1?`<button aria-label="Remove ${e}" onclick="editors.splice(${i},1);showRole('leader')">×</button>`:''}</span>`).join("")}</div></div>
+    <form class="add" onsubmit="event.preventDefault();const v=this.e.value.trim();if(v){editors.push(v);showRole('leader')}"><input name="e" type="email" placeholder="classmate@brophybroncos.org" aria-label="Email to add"><button class="btn sm">Add</button></form></div>`,
+ admin:()=>`<div class="row"><div class="t"><b>New club · Chess Club</b><small>Wants brophyprep.club/chess · Google Site · sent by a student, teacher listed</small></div><button class="btn sm primary">Approve</button><button class="btn sm">Send back</button></div>
+  <div class="row"><div class="t"><b>New club · Mock Trial</b><small>Wants brophyprep.club/mocktrial · AI-built · asked for a repo, 2 GitHub usernames</small></div><button class="btn sm primary">Approve and make the repo</button><button class="btn sm">Send back</button></div>`
+};
+function showRole(r){$("#panel").innerHTML=VIEWS[r]();document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===r))}
+$("#seg").onclick=e=>e.target.dataset.r&&showRole(e.target.dataset.r); showRole("leader");
+
+/* form */
+const RESERVED=["admin","api","login","signin","start","setup","edit","back","assets","img","www","help","about"];
+$("#name").oninput=e=>{
+  const s=e.target.value.toLowerCase().replace(/\b(club|team|the|brophy)\b/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"yourclub";
+  const taken=RESERVED.includes(s)||CLUBS.some(k=>k.slug===s&&k.url);
+  $("#addr").innerHTML=`brophyprep.club/<b>${s}</b>${taken?' <span class="bad">· taken, pick another name</span>':''}`;
+  $("#addr2").textContent=s;
+};
+$("#way").onchange=e=>{const a=e.target.value==="a";$("#fa").hidden=!a;$("#fbc").hidden=a};
+$("#repo").onchange=e=>{$("#fown").hidden=e.target.value!=="own"};
+$("#f").onsubmit=e=>{e.preventDefault();$("#sent").style.display="block"};
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600)}
+
+/* real Google sign-in (works when the site runs on its router; on a plain file server it stays a sample) */
+function setMe(u){ME=u;$("#signin").lastChild.textContent=u?u.name+" · Sign out":"Sign in";$("#segme").hidden=!u;showRole(u?"me":"leader")}
+function openSignin(){
+  if(!CFG.clientId) return toast("Sign-in isn't switched on yet.");
+  $("#signerr").textContent="";
+  const go=()=>{google.accounts.id.initialize({client_id:CFG.clientId,callback:onCred,ux_mode:"popup"});
+    google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large",shape:"pill",text:"signin_with",width:260});$("#signdlg").showModal()};
+  if(window.google&&google.accounts) return go();
+  const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=go;s.onerror=()=>toast("Could not reach Google.");document.head.append(s);
+}
+async function onCred(resp){
+  const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({credential:resp.credential})});
+  const j=await r.json().catch(()=>({error:"Something went wrong."}));
+  if(r.ok){$("#signdlg").close();setMe(j.user);toast("Signed in as "+j.user.name)}else $("#signerr").textContent=j.error;
+}
+async function signOut(){await fetch("/api/logout",{method:"POST"});if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();setMe(null);toast("Signed out.")}
+$("#signin").onclick=()=>ME?signOut():openSignin();
+(async()=>{try{const r=await fetch("/api/config");if(!r.ok)return;CFG=await r.json();MIR=!!CFG.mirror;drawCards();draw();
+  const m=await (await fetch("/api/me")).json();if(m.user)setMe(m.user)}catch{}})();
+</script>
+</body>
+</html>

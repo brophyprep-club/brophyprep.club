@@ -1,0 +1,6 @@
+tools/cand/
+SETUP-PROMPT.md
+secrets.json
+.dev.vars
+.wrangler/
+node_modules/

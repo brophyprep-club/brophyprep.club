@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edit FPV Club · brophyprep.club</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<style>
+.ed{display:grid;grid-template-columns:220px 1fr;gap:28px;padding:34px 0 120px}
+.pages{position:sticky;top:90px;align-self:start;display:grid;gap:4px}
+.pages button{all:unset;cursor:pointer;padding:9px 12px;border-radius:10px;font:500 14px var(--sans);color:var(--soft)}
+.pages button[aria-pressed=true]{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.pages .k{font:500 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);padding:0 12px 6px}
+.fields{display:grid;gap:14px}
+.field{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.field .where{font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:6px;display:flex;justify-content:space-between}
+.field .where em{font-style:normal;color:var(--red);visibility:hidden}
+.field.changed{border-color:var(--red)} .field.changed .where em{visibility:visible}
+.field textarea{border:0;background:none;padding:0;resize:none;overflow:hidden;line-height:1.450;display:block}
+.field textarea:focus-visible{outline:0}
+.field:focus-within{border-color:var(--soft)}
+.field.big textarea{font:400 34px/1.100 var(--serif)}
+.save{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.save .wrap{display:flex;align-items:center;gap:12px;height:68px}
+.save .n{margin-right:auto;color:var(--soft);font-size:14px}
+h1.e{font:400 40px/1.05 var(--serif);margin:0;max-width:none}
+@media (max-width:760px){.ed{grid-template-columns:1fr}.pages{position:static;display:flex;flex-wrap:wrap}.pages .k{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="mark" href="../../"><span class="seal">B</span>brophyprep<b>.club</b></a>
+  <span class="mono" style="color:var(--soft)">/edit/fpv</span>
+  <a class="btn sm" style="margin-left:auto" href="https://elmagoct.github.io/brophy-fpv-club/" target="_blank" rel="noopener">View site</a>
+</div></header>
+
+<div class="wrap">
+  <div style="display:flex;gap:14px;align-items:center;padding-top:34px">
+    <img src="../../img/fpv-logo.svg" alt="" style="width:52px;height:52px;border-radius:12px">
+    <div><h1 class="e">FPV Club</h1><div class="note">Change any text and press Save. The site updates in about a minute. Layout and pictures still change in the repo.</div></div>
+  </div>
+  <div class="ed">
+    <div class="pages" id="pages"></div>
+    <div class="fields" id="fields"></div>
+  </div>
+</div>
+
+<div class="save"><div class="wrap">
+  <span class="n" id="n">No changes yet</span>
+  <button class="btn" id="undo">Undo all</button>
+  <button class="btn primary" id="save">Save</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* Text taken from the live FPV home page. In the real build this list is read from the club's repo. */
+const PAGES={
+ "Home":[
+  ["Title","Brophy FPV Club",1],
+  ["Under the title","Flight Simulator Lab · Club Room"],
+  ["Stamp","open to anyone"],
+  ["Button 1","Pilot Path: badges & lessons →"],
+  ["Button 2","Flight Clearance: fly at Brophy →"],
+  ["Section heading","Brophy Drone Certification"],
+  ["Section heading","When you can fly"],
+  ["Small print","Opening hours and flight time come from the club kiosk. Videos are other people’s work, embedded from YouTube."]],
+ "Pilot Path":[["Note","This page's text loads here in the real build."]],
+ "Flight Clearance":[["Note","This page's text loads here in the real build."]],
+ "Club info":[["Shown on the brophyprep.club card","Fly first-person drones. Start on the simulators, earn your clearances, then fly the real thing."]]
+};
+const $=s=>document.querySelector(s); let cur="Home";
+function grow(t){t.style.height="auto";t.style.height=t.scrollHeight+"px"}
+function count(){const n=document.querySelectorAll(".field.changed").length;$("#n").textContent=n?n+" change"+(n>1?"s":"")+" not saved":"No changes yet"}
+function draw(){
+  $("#pages").innerHTML='<div class="k">Pages</div>'+Object.keys(PAGES).map(p=>`<button aria-pressed="${p===cur}">${p}</button>`).join("");
+  $("#fields").innerHTML=PAGES[cur].map((f,i)=>`<div class="field${f[2]?' big':''}"><div class="where"><span>${f[0]}</span><em>edited</em></div><textarea rows="1" data-i="${i}" aria-label="${f[0]}">${f[1].replace(/&/g,"&amp;")}</textarea></div>`).join("");
+  document.querySelectorAll("textarea").forEach(grow); count();
+}
+$("#pages").onclick=e=>{if(e.target.tagName==="BUTTON"){cur=e.target.textContent;draw()}};
+$("#fields").oninput=e=>{const t=e.target;grow(t);t.closest(".field").classList.toggle("changed",t.value!==PAGES[cur][t.dataset.i][1]);count()};
+$("#undo").onclick=draw;
+function toast(t){const el=$("#toast");el.textContent=t;el.style.bottom="84px";el.classList.add("on");setTimeout(()=>el.classList.remove("on"),2600)}
+$("#save").onclick=()=>{const n=document.querySelectorAll(".field.changed").length;toast(n?"Saved "+n+" change"+(n>1?"s":"")+". (Concept page: the live site was not touched.)":"Nothing to save.")};
+draw();
+</script>
+</body>
+</html>

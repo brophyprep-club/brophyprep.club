@@ -1,0 +1,33 @@
+{
+ "fpv": {
+  "url": "https://elmagoct.github.io/brophy-fpv-club/"
+ },
+ "rc": {
+  "url": "https://elmagoct.github.io/brophy-rc-club/"
+ },
+ "aviation": {
+  "url": "https://elmagoct.github.io/brophy-aviators/"
+ },
+ "robotics": {
+  "url": "https://sites.google.com/brophyprep.org/broncobots/"
+ },
+ "cubesat": {
+  "url": "https://sites.google.com/brophybroncos.org/brophycubesat/"
+ },
+ "theatre": {
+  "url": "https://sites.google.com/brophyprep.org/brophy-theatre/"
+ },
+ "blam": {
+  "url": "https://sites.google.com/brophyprep.org/blam/"
+ },
+ "speech-debate": {
+  "url": "https://sites.google.com/brophyprep.org/bcp-xcp-forensics/"
+ },
+ "roundup": {
+  "url": "https://roundup.brophyprep.org/",
+  "mode": "redirect"
+ },
+ "racing": {
+  "url": "https://www.brophyracing.club/"
+ }
+}
