@@ -49,6 +49,6 @@ for r in csv.reader(open(src, encoding="utf-8-sig")):
     out.append(d)
 open(os.path.join(here, "..", "clubs.js"), "w", encoding="utf-8").write(
     "/* Made by tools/build_clubs.py from the school's club list. Edit the list, then rerun. */\nconst CLUBS = " + json.dumps(out, ensure_ascii=False, indent=1) + ";\n")
-json.dump([{"slug": d["slug"], "name": d["name"], "blurb": d["blurb"]} for d in out], open(os.path.join(here, "..", "clubs.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))  # read only by the router
+json.dump([{"slug": d["slug"], "name": d["name"], "blurb": d["blurb"], "cat": d["cat"], "per": d.get("per", ""), "room": d.get("room", "")} for d in out], open(os.path.join(here, "..", "clubs.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))  # read only by the router
 from collections import Counter
 print(len(out), "clubs;", sum('url' in d for d in out), "with sites"); print(Counter(d["cat"] for d in out)); print([d["slug"] for d in out])

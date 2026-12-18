@@ -1,0 +1,11 @@
+{
+ "fpv": {
+  "repo": "https://github.com/ElMagoCT/brophy-fpv-club"
+ },
+ "rc": {
+  "repo": "https://github.com/ElMagoCT/brophy-rc-club"
+ },
+ "aviation": {
+  "repo": "https://github.com/ElMagoCT/brophy-aviators"
+ }
+}

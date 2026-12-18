@@ -60,3 +60,43 @@ button.site.add{font:inherit;text-align:center}
 .notebox{padding:26px;display:grid;gap:12px}.notebox h3{font:400 30px/1 var(--serif);margin:0}.notebox p{margin:0;color:var(--soft)}
 .notebox textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:10px 12px;font:inherit;resize:vertical}
 .notebox .acts{display:flex;gap:8px}
+
+/* GitHub connection, site management cards, AI workspace */
+.ghmark{width:1em;height:1em;vertical-align:-.14em;margin-right:.4em;flex:none}
+.ghc{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);padding:18px 20px;margin-bottom:6px}
+.ghc.on{box-shadow:inset 3px 0 0 var(--ok)}
+.ghc .t{flex:1 1 300px;display:grid;gap:4px}.ghc .t b{font:600 16px var(--sans);display:flex;align-items:center}
+.ghc small{color:var(--soft);font-size:13.5px;max-width:640px}.ghc small a{color:var(--ink)}
+.ghc .acts{display:flex;flex-wrap:wrap;gap:6px}.ghc .acts .btn{display:inline-flex;align-items:center}
+.ghbig{width:48px;height:48px;border:1px solid var(--line);display:grid;place-items:center;font-size:26px;flex:none}.ghbig .ghmark{margin:0}
+.ava{width:48px;height:48px;border-radius:3px;border:1px solid var(--line);flex:none;background:#0e0e10}
+.st{font:500 11.5px var(--mono);letter-spacing:.04em;color:var(--soft);display:inline-flex;align-items:center;gap:7px}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--soft);flex:none}
+.st.ok{color:var(--ok)}.st.ok::before{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.st.wait{color:var(--wait)}.st.wait::before{background:var(--wait)}.st.bad{color:var(--red)}.st.bad::before{background:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.cards .site{min-height:250px}
+.mc{padding:18px;gap:14px;box-shadow:inset 0 2px 0 color-mix(in srgb,var(--b) 70%,transparent)}
+.mc-top{display:flex;gap:12px;align-items:center}.mc-top>div{display:grid;gap:2px;min-width:0}
+.mc-top b{font:600 16px/1.25 var(--sans)}.mc-top .mono{font-size:12px;color:var(--soft);text-decoration:none;overflow-wrap:anywhere}.mc-top a.mono:hover{color:var(--ink)}
+.mc-logo{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--line);background:#0e0e10;font:500 15px var(--mono);color:color-mix(in srgb,var(--b) 60%,#fff);overflow:hidden}
+.mc-logo img{width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box;background:#f4f1ea}
+.mc-repo{font:500 13px var(--mono);display:flex;align-items:center;border:1px solid var(--line);padding:9px 11px;background:#0e0e10;overflow-wrap:anywhere}
+.mc-repo a{color:var(--ink);text-decoration:none}.mc-repo a:hover{text-decoration:underline}.mc-repo.none{color:var(--soft)}
+.mc-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:28px}
+.mc-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.mc .btn,.aibox .btn{padding:6px 10px;font-size:11px;display:inline-flex;align-items:center}
+#aidlg{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:0;width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
+#aidlg::backdrop{background:rgba(0,0,0,.72)}
+.aibox{padding:26px 26px 22px;display:grid;gap:12px;position:relative}
+.aibox h3{font:400 34px/1 var(--serif);margin:0}
+.aibox .x{position:absolute;right:12px;top:10px;background:none;border:0;color:var(--soft);font-size:26px;cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);width:fit-content}
+.tabs button{font:500 12px var(--mono);letter-spacing:.04em;background:var(--card);color:var(--soft);border:0;padding:9px 13px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prompt{margin:0;max-height:34vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 12.5px/1.6 var(--mono);background:#0a0a0b;border:1px solid var(--line);padding:14px 16px;color:#d9d5cd}
+.aibox .acts{display:flex;flex-wrap:wrap;gap:6px}
+.steps{margin:0;padding-left:20px;display:grid;gap:7px;color:var(--soft);font-size:14px}.steps b{color:var(--ink)}
+@media (max-width:520px){.cards{grid-template-columns:1fr}.aibox{padding:20px 16px}.ghc{padding:16px}}
+.cards .site.hq .shot{aspect-ratio:auto;height:92px}.cards .site.hq .seal{width:44px;height:44px;font-size:30px}
+.cards .site{min-height:0}.cards .site.add{min-height:150px}

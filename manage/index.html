@@ -19,6 +19,7 @@
 </div></header>
 
 <main class="wrap" id="main" style="padding-bottom:120px"></main>
+<dialog id="aidlg"></dialog>
 <div class="toast" id="toast"></div>
 
 <script src="/clubs.js"></script>
@@ -51,7 +52,7 @@ async function onCred(resp){
   // A club site can send people here with ?back=/itsaddress/ and get them back after sign-in.
   const back=new URLSearchParams(location.search).get("back");
   if(back&&/^\/[a-z0-9-]+\/[^\s]*$/i.test(back)&&!back.startsWith("//")){location.href=pub(back);return}
-  ME=j.user;const q=new URLSearchParams(location.search);if(q.has("add")){history.replaceState(0,"","/manage/");openAdd(CLUBS.some(k=>k.slug===q.get("add"))?q.get("add"):"",q.get("kind"))}else dash();
+  ME=j.user;setGH(await call("/api/github"));const q=new URLSearchParams(location.search);if(q.has("add")){history.replaceState(0,"","/manage/");openAdd(CLUBS.some(k=>k.slug===q.get("add"))?q.get("add"):"",q.get("kind"))}else dash();
 }
 async function signOut(){await fetch("/api/logout",{method:"POST"});if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();ME=null;gate();toast("Signed out.")}
 
@@ -59,11 +60,83 @@ async function signOut(){await fetch("/api/logout",{method:"POST"});if(window.go
 let VIEW="home", LIVE=new Set(), ADD={};
 const has=k=>k.url||LIVE.has(k.slug);
 const KIND={google:"Google Site",ai:"AI builds it",own:"Own site"};
-const card=k=>`<div class="site" data-s="${k.slug}" style="--b:${CAT[k.cat]}">
-  <div class="shot${k.img?"":" none"}"${k.img?` style="background-image:url(/${k.img})"`:""}>${k.img?"":mono(k.name)}</div>
-  <div class="in"><b>${esc(k.name)}</b><small>brophyprep.club/${k.slug}</small>
-  <div class="acts">${has(k)?`<a class="btn" href="${pub("/"+k.slug+"/")}">View</a>`:`<button class="btn primary" onclick="openAdd('${k.slug}')">Set up page</button>`}
-   ${k.slug==="fpv"?`<a class="btn" href="/edit/fpv/">Edit text</a>`:""}<button class="btn" onclick="openClub('${k.slug}')">Manage</button></div></div></div>`;
+/* ---- GitHub: the connection card, each site's management card, and the AI workspace ---- */
+const GHMARK=`<svg class="ghmark" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>`;
+let GH={configured:false,link:null,sites:[]}, WS={};
+const setGH=d=>{if(!d||!d.sites)return;GH=d;d.sites.forEach(s=>WS[s.slug]=s)};
+async function copy(text,msg){try{await navigator.clipboard.writeText(text)}catch{const a=document.createElement("textarea");a.value=text;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast(msg||"Copied.")}
+const repoName=u=>u.replace("https://github.com/","");
+const ACCESS={
+  granted:()=>`<span class="st ok">You have access</span>`,
+  pending:w=>`<span class="st wait">Invitation sent</span><a class="btn primary" href="${esc(w.access.invite)}" target="_blank" rel="noopener noreferrer">Accept invitation</a>`,
+  failed:()=>`<span class="st bad">Couldn't invite you</span><button class="btn" onclick="ghSync(this)">Try again</button>`,
+  none:()=>`<span class="st">Not invited yet</span><button class="btn" onclick="ghSync(this)">Check access</button>`,
+  connect:()=>`<span class="st">Connect GitHub to get access</span>`,
+  external:()=>`<span class="st">The club's own repo · its owner gives access</span>`,
+  notyours:()=>`<span class="st">Not one of your clubs</span>`};
+function mcard(k){
+  const w=WS[k.slug]||{kind:has(k)?"other":"none",live:has(k)?pub("/"+k.slug+"/"):null}, s=k.slug;
+  const head=`<div class="mc-top"><span class="mc-logo">${k.logo?`<img src="/${esc(k.logo)}" alt="">`:esc(mono(k.name))}</span>
+     <div><b>${esc(k.name)}</b>${w.live?`<a class="mono" href="${esc(w.live)}" target="_blank" rel="noopener">brophyprep.club/${s} ↗</a>`:`<span class="mono">brophyprep.club/${s} · no page yet</span>`}</div></div>`;
+  let mid,acts;
+  if(w.kind==="repo"){
+    mid=`<div class="mc-repo">${GHMARK}<a href="${esc(w.repo)}" target="_blank" rel="noopener noreferrer">${esc(repoName(w.repo))}</a></div><div class="mc-acc">${(ACCESS[w.access.status]||ACCESS.none)(w)}</div>`;
+    acts=`<button class="btn primary" onclick="openAI('${s}')">Build with AI</button><button class="btn" onclick="copyPrompt('${s}')">Copy AI prompt</button>
+      <a class="btn" href="${esc(w.repo)}" target="_blank" rel="noopener noreferrer">Open in GitHub</a><button class="btn" onclick="copy('${esc(w.repo)}','Repo link copied.')">Copy repo link</button>`;
+  }else if(w.kind==="none"){
+    mid=`<div class="mc-repo none">No website yet</div><div class="mc-acc"><span class="st">Pick how to build it and it's set up for you</span></div>`;
+    acts=`<button class="btn primary" onclick="openAdd('${s}')">Set up page</button>`;
+  }else{
+    mid=`<div class="mc-repo none">${w.kind==="google"?"Built in Google Sites":"Hosted outside GitHub"}</div><div class="mc-acc"><span class="st">${w.kind==="google"?"Editing happens in Google Sites, not here":"Edit it where it was built"}</span></div>`;
+    acts=`<button class="btn primary" onclick="openAI('${s}')">Write with AI</button><button class="btn" onclick="copyPrompt('${s}')">Copy AI prompt</button>${w.kind==="google"?`<a class="btn" href="https://sites.google.com/" target="_blank" rel="noopener noreferrer">Open Google Sites</a>`:""}`;
+  }
+  return `<article class="mc site" data-s="${s}" style="--b:${CAT[k.cat]}">${head}${mid}<div class="mc-acts">${acts}${s==="fpv"?`<a class="btn" href="/edit/fpv/">Edit text</a>`:""}<button class="btn" onclick="openClub('${s}')">People &amp; addresses</button></div></article>`;
+}
+function ghCard(){
+  const box=$("#ghcard");if(!box)return;const l=GH.link;
+  box.innerHTML=l?`<div class="ghc on"><img class="ava" src="${esc(l.avatar)}" alt="" width="48" height="48"><div class="t"><b>${GHMARK}@${esc(l.login)}</b><span class="st ok">Connected</span>
+      <small>You're invited to the code for each club you run. Accept invitations from the site cards below.</small></div>
+      <div class="acts"><a class="btn" href="${esc(l.profile)}" target="_blank" rel="noopener noreferrer">View GitHub profile</a><button class="btn" onclick="ghSync(this)">Check access</button><button class="btn" onclick="ghDisconnect()">Disconnect</button></div></div>`
+   :`<div class="ghc"><span class="ghbig">${GHMARK}</span><div class="t"><b>Connect your GitHub account</b>
+      <small>GitHub is where your club's website code lives. Connecting gives you access to it, so you can edit it yourself or have Claude or another coding assistant build it with you. It only confirms your username: it can't see or change your own repositories. No GitHub account yet? <a href="https://github.com/signup" target="_blank" rel="noopener noreferrer">Make a free one</a> first.</small></div>
+      <div class="acts">${GH.configured?`<button class="btn primary" onclick="ghConnect(this)">${GHMARK}Connect GitHub</button>`:`<span class="st">Not switched on yet</span>`}</div></div>`;
+}
+async function ghConnect(b){b.disabled=true;const r=await call("/api/github/start",{});if(r.url)location.href=r.url;else b.disabled=false}
+async function ghSync(b){if(b){b.disabled=true;b.textContent="Checking…"}const r=await call("/api/github/sync",{});if(r.sites){setGH(r);toast("Access checked.")}dash()}
+async function ghDisconnect(){if(!confirm("Disconnect GitHub?\n\nYou'll lose the repo access this site gave you. You can connect again any time."))return;const r=await call("/api/github/disconnect",{});if(r.sites){setGH(r);toast("GitHub disconnected.");dash()}}
+const GHSAY={ok:"GitHub connected.",state:"That GitHub sign-in timed out. Try Connect GitHub again.",denied:"GitHub wasn't connected.",taken:"That GitHub account is already connected to someone else here.",failed:"GitHub couldn't confirm the account. Try again.",off:"GitHub connection isn't switched on yet."};
+
+/* the AI workspace panel */
+let AI=null;
+async function loadWS(slug){const w=await call("/api/club/workspace?slug="+slug);return w.prompts?w:null}
+async function copyPrompt(slug){const w=await loadWS(slug);if(!w)return;const p=w.prompts;copy(p.kind==="content"?p.content:w.fresh?p.build:p.continue,"AI prompt copied. Paste it into Claude or ChatGPT.")}
+async function openAI(slug){const w=await loadWS(slug);if(!w)return;AI={w,tab:w.prompts.kind==="content"?"content":w.fresh?"build":"continue"};drawAI();$("#aidlg").showModal()}
+function drawAI(){
+  const w=AI.w,p=w.prompts,code=p.kind==="repo",text=p[AI.tab];
+  $("#aidlg").innerHTML=`<div class="aibox"><button class="x" aria-label="Close" onclick="aidlg.close()">×</button>
+   <div class="eyebrow">AI workspace</div><h3>${esc(w.name)}</h3>
+   ${code?`<div class="tabs"><button aria-pressed="${AI.tab==="build"}" onclick="AI.tab='build';drawAI()">Build my website</button><button aria-pressed="${AI.tab==="continue"}" onclick="AI.tab='continue';drawAI()">Continue working on my website</button></div>
+     <small class="hint">${AI.tab==="build"?"For a new site that's still the starter page.":"For a site that already has real pages. It tells the assistant to keep what's there."}</small>`:""}
+   <pre class="prompt" tabindex="0">${esc(text)}</pre>
+   <div class="acts"><button class="btn primary" onclick="copy(AI.w.prompts[AI.tab],'Prompt copied.')">Copy prompt</button>
+     ${code?`<button class="btn" onclick="copy('${esc(w.repo)}','Repo link copied.')">Copy repository URL</button>`:""}
+     <a class="btn" href="${code?"https://claude.ai/code":"https://claude.ai/new"}" target="_blank" rel="noopener noreferrer">Open Claude</a>
+     <a class="btn" href="${code?"https://chatgpt.com/codex":"https://chatgpt.com/"}" target="_blank" rel="noopener noreferrer">Open ChatGPT${code?" / Codex":""}</a>
+     ${code?`<a class="btn" href="${esc(w.repo)}" target="_blank" rel="noopener noreferrer">${GHMARK}Open GitHub</a>`:""}</div>
+   <div class="lab">How to use it</div>
+   <ol class="steps">${(code?[
+     w.managed?"<b>Get access.</b> Connect GitHub at the top of your dashboard, then click Accept invitation on this club's card.":"<b>Get access.</b> This repo belongs to the club. Ask whoever owns it on GitHub to add you.",
+     "<b>Open an assistant.</b> Click Open Claude or Open ChatGPT / Codex above. The first time, it asks to connect to GitHub: say yes and sign in with the same GitHub account.",
+     `<b>Pick the repository.</b> Choose <span class="mono">${esc(repoName(w.repo))}</span> from its list. If you don't see it, paste the repository URL.`,
+     "<b>Paste the prompt.</b> Click Copy prompt, paste it in, and replace the last line with what you want, in your own words.",
+     w.managed?"<b>Publish.</b> When the assistant saves its changes to <span class=\"mono\">main</span>, your website updates by itself in a couple of minutes. If it opens a \"pull request\" instead, click Merge on GitHub.":"<b>Publish.</b> How changes go live depends on how this repo is hosted. The assistant will read the repo's notes and tell you."
+   ]:[
+     "<b>Open an assistant.</b> Click Open Claude or Open ChatGPT above.",
+     "<b>Paste the prompt.</b> Click Copy prompt, paste it in, and replace the last line with what you want.",
+     w.kind==="google"?"<b>Put it in your site.</b> Copy the text it writes into your Google Site at sites.google.com and click Publish there.":"<b>Put it in your site.</b> Copy the text it writes into your site's own editor."
+   ]).map(s=>`<li>${s}</li>`).join("")}</ol>
+   <small class="hint">The prompt has your club's public details only. It never includes emails, passwords or keys, and you shouldn't add any.</small></div>`;
+}
 function go(v){VIEW=v;openSlug="";dash();scrollTo(0,0)}
 function openAdd(slug,kind){ADD={slug:slug||"",kind:KIND[kind]?kind:"google"};go("add")}
 function dash(){
@@ -71,13 +144,14 @@ function dash(){
   if(VIEW==="admin"&&ME.admin)return adminView();
   if(VIEW==="add")return addView();
   const mine=ME.clubs.map(s=>CLUBS.find(c=>c.slug===s)).filter(Boolean);
-  // The whole site is its own tile, like a club. Only admins have it.
+  // The whole site is its own card, like a club. Only admins have it.
   const hq=ME.admin?`<button class="site hq" onclick="go('admin')"><div class="shot"><span class="seal">B</span></div>
     <div class="in"><b>brophyprep.club</b><small>The whole site</small><div class="acts"><span class="btn primary">Open admin</span><span class="count" id="hqn" hidden></span></div></div></button>`:"";
   $("#main").innerHTML=`<div class="hd"><div><div class="eyebrow">${ROLE[ME.role]}</div><h1>${esc(ME.name)}'s sites</h1></div></div>
-   <div class="sect">Your sites</div><div class="sites">${hq}${mine.map(card).join("")}<button class="site add" onclick="openAdd()"><span>+</span>Add a site</button></div>
+   <div id="ghcard"></div>
+   <div class="sect">My sites</div><div class="cards">${hq}${mine.map(mcard).join("")}<button class="site add" onclick="openAdd()"><span>+</span>Add a site</button></div>
    <div id="clubbox"></div><div id="minebox"></div>`;
-  loadMine();
+  ghCard();loadMine();
   if(ME.admin)call("/api/admin").then(d=>{const n=(d.requests||[]).length+(d.aliases||[]).filter(a=>a.status==="pending").length+(d.pending||[]).length,el=$("#hqn");if(el&&n){el.hidden=false;el.textContent=n+" waiting"}});
 }
 async function loadMine(){
@@ -87,7 +161,7 @@ async function loadMine(){
 }
 const nm=s=>(CLUBS.find(c=>c.slug===s)||{name:s}).name;
 const madeLine=r=>!r.made?"":r.made.error?`<small class="ai look">${esc(r.made.error)}</small>`
-  :`<small class="ai ok">Repo: <a href="${esc(r.made.repo)}" target="_blank" rel="noopener noreferrer">${esc(r.made.repo.replace("https://",""))}</a>${r.made.invited.length?" · invited "+r.made.invited.map(esc).join(", ")+" (check GitHub email to accept)":""}${r.made.failed.length?" · couldn't invite "+r.made.failed.map(esc).join(", "):""}. The page appears at brophyprep.club/${r.slug} a few minutes after it is made.</small>`;
+  :`<small class="ai ok">Repo: <a href="${esc(r.made.repo)}" target="_blank" rel="noopener noreferrer">${esc(r.made.repo.replace("https://",""))}</a>. Connect GitHub above to get access. The page appears at brophyprep.club/${r.slug} a few minutes after it is made.</small>`;
 
 /* ---- asking for a club's page ---- */
 function addView(){
@@ -100,7 +174,7 @@ function addView(){
       ${Object.entries({google:"A|Google Site",ai:"B|AI builds it",own:"C|My own"}).map(([v,l])=>`<label><input type="radio" name="kind" value="${v}"${v===ADD.kind?" checked":""}>${l.split("|")[0]}<small>${l.split("|")[1]}</small></label>`).join("")}</div></div>
     <label id="lurl">Link to the site <span class="opt">(must be public; Claude reads it before an admin approves)</span><input type="url" name="url" placeholder="https://sites.google.com/view/yourclub"></label>
     <div id="lrepo" hidden><label>Your GitHub repo <span class="opt">(leave blank and we'll offer you one)</span><input type="text" name="repo" placeholder="github.com/you/your-club-site"></label>
-      <label style="margin-top:16px">GitHub usernames that need full access <span class="opt">(separated by commas)</span><input type="text" name="github" placeholder="octocat, username2"></label></div>
+      <small class="hint" style="margin-top:12px">Once it's approved, you and the club's other editors get access to the repo by connecting GitHub on the dashboard. Nobody is added from a typed username.</small></div>
     <label>Teacher moderator's email <span class="opt">(optional; they can manage the page too)</span><input type="email" name="mod" placeholder="name@brophyprep.org"></label>
     <label>Anything an admin should know <span class="opt">(optional)</span><input type="text" name="note" maxlength="300"></label>
     <button class="btn primary big">Send</button>
@@ -114,10 +188,10 @@ function addView(){
   f.onchange=sync;sync();
   f.onsubmit=async e=>{e.preventDefault();const k=f.kind.value;
     const btn=f.querySelector(".btn.big");btn.disabled=true;btn.textContent="Checking…";
-    const r=await call("/api/request",{slug:f.slug.value,kind:k,url:k==="ai"?"":f.url.value.trim(),repo:f.repo.value,wantsRepo:k!=="google"&&!f.repo.value.trim(),github:f.github.value,mod:f.mod.value,note:f.note.value});
+    const r=await call("/api/request",{slug:f.slug.value,kind:k,url:k==="ai"?"":f.url.value.trim(),repo:f.repo.value,wantsRepo:k!=="google"&&!f.repo.value.trim(),mod:f.mod.value,note:f.note.value});
     btn.disabled=false;btn.textContent="Send";
     if(r.needNote){$("#notedlg").showModal();$("#notetext").value=f.note.value;$("#notetext").focus();return}
-    if(r.requests){const m=await call("/api/me");if(m.user)ME=m.user;const mk=r.requests[0].made;
+    if(r.requests){const m=await call("/api/me");if(m.user)ME=m.user;setGH(await call("/api/github"));const mk=(r.requests.find(x=>x.slug===f.slug.value)||{}).made;
       toast(!r.auto?"Sent. A brophyprep.club admin will look at it.":mk&&mk.error?"Approved, but "+mk.error:mk?"Approved. Your repo is ready.":"Approved. Your page is set up.");go("home")}};
   $("#noteform").onsubmit=e=>{e.preventDefault();f.note.value=$("#notetext").value.trim();$("#notedlg").close();f.requestSubmit()};
 }
@@ -127,11 +201,12 @@ function adminView(){
   const sited=CLUBS.filter(has);
   $("#main").innerHTML=`<div class="hd"><div><div class="eyebrow">brophyprep.club</div><h1>Site admin</h1></div><button class="btn" onclick="go('home')">← Your sites</button></div>
    <div class="sect">Waiting for you</div><div class="panel" id="queue"><div class="row"><div class="t"><small>Loading…</small></div></div></div>
-   <div class="sect">Every club site</div><div class="sites">${sited.map(card).join("")}</div>
+   <div class="sect">Every club site</div><div class="cards" id="allsites">${sited.map(mcard).join("")}</div>
    <div class="sect">Any other club</div><select aria-label="Pick a club" onchange="this.value&&openClub(this.value)"><option value="">Pick a club to manage…</option>${CLUBS.filter(k=>!has(k)).map(k=>`<option value="${k.slug}">${esc(k.name)}</option>`).join("")}</select>
    <div id="clubbox"></div>
    <div class="sect">People and review</div><div class="panel" id="adminbox"><div class="row"><div class="t"><small>Loading…</small></div></div></div>`;
   renderAdmin();
+  call("/api/github?all=1").then(d=>{if(!d.sites||VIEW!=="admin")return;d.sites.forEach(s=>WS[s.slug]=s);const el=$("#allsites");if(el)el.innerHTML=CLUBS.filter(k=>has(k)||WS[k.slug]?.repo).map(mcard).join("")});
 }
 function renderQueue(d){
   const box=$("#queue");if(!box)return;
@@ -140,13 +215,18 @@ function renderQueue(d){
   const rq=d.requests.map(r=>`<div class="row"><div class="t"><b>${esc(nm(r.slug))} wants a page</b>
      <small class="ai look">${esc(r.why||"Waiting for an admin.")}</small>
      <small>${KIND[r.kind]} · from ${esc(r.name)} <span class="mono">${esc(r.by)}</span> · ${when(r.at)}${r.mod?` · moderator <span class="mono">${esc(r.mod)}</span>`:""}</small>
-     ${r.url?`<small><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a></small>`:""}${r.repo?`<small>Repo: ${esc(r.repo)}</small>`:r.wantsRepo?`<small>Wants a repo made for them${r.github?" · GitHub: "+esc(r.github):""}</small>`:""}${r.note?`<small>“${esc(r.note)}”</small>`:""}
-     ${r.url?(r.ai?`<small class="ai ${r.ai.verdict}">Claude: ${r.ai.verdict==="ok"?"looks fine":"take a look"}. ${esc(r.ai.summary)}${r.ai.notes.map(n=>"<br>· "+esc(n)).join("")}</small>`:`<small class="ai">Claude hasn't read this site (no key saved, or the site couldn't be opened).</small>`):r.wantsRepo?`<small class="ai">Approving makes the repo brophyprep-club/${r.slug} with a starter page, invites those GitHub users, and puts it at brophyprep.club/${r.slug}.</small>`:`<small class="ai">No site link. Approving gives them control of the page.</small>`}</div>
+     ${r.url?`<small><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a></small>`:""}${r.repo?`<small>Repo: ${esc(r.repo)}</small>`:r.wantsRepo?`<small>Wants a repo made for them</small>`:""}${r.note?`<small>“${esc(r.note)}”</small>`:""}
+     ${r.url?(r.ai?`<small class="ai ${r.ai.verdict}">Claude: ${r.ai.verdict==="ok"?"looks fine":"take a look"}. ${esc(r.ai.summary)}${r.ai.notes.map(n=>"<br>· "+esc(n)).join("")}</small>`:`<small class="ai">Claude hasn't read this site (no key saved, or the site couldn't be opened).</small>`):r.wantsRepo?`<small class="ai">Approving makes the repo brophyprep-club/${r.slug} with a starter page, invites the club's editors who have connected GitHub, and puts it at brophyprep.club/${r.slug}.</small>`:`<small class="ai">No site link. Approving gives them control of the page.</small>`}</div>
      <button class="btn sm primary" data-rq="${r.id}" data-a="approve">Approve</button><button class="btn sm" data-rq="${r.id}" data-a="deny">Turn down</button></div>`).join("");
   const al=ask.map(a=>`<div class="row"><div class="t"><b>${esc(nm(a.slug))} wants brophyprep.club/${esc(a.name)}</b><small class="ai look">Claude wasn't sure: ${esc(a.note||"")}</small><small>asked by <span class="mono">${esc(a.by)}</span> · ${when(a.at)}</small></div>
      <button class="btn sm primary" data-al="${esc(a.name)}" data-a="approve">Approve</button><button class="btn sm" data-al="${esc(a.name)}" data-a="deny">Turn down</button></div>`).join("");
   box.innerHTML=(rq+al||`<div class="row"><div class="t"><small>Nothing is waiting.</small></div></div>`)
    +(given.length?`<div class="row"><div class="t"><b>Extra addresses in use</b><div class="people">${given.map(a=>`<span class="person">/${esc(a.name)} → ${esc(nm(a.slug))}<button aria-label="Remove ${esc(a.name)}" data-al="${esc(a.name)}" data-a="remove">×</button></span>`).join("")}</div></div></div>`:"");
+  box.insertAdjacentHTML("beforeend",`<div class="row"><div class="t"><b>${GHMARK} GitHub</b><small>${d.github.ready?`${d.github.linked} ${d.github.linked===1?"person has":"people have"} connected GitHub.${d.github.cleanup?` ${d.github.cleanup} removal${d.github.cleanup>1?"s":""} still to finish.`:""} Access follows each club's editor list by itself; this re-checks everyone.`:"Connecting GitHub accounts isn't switched on yet (the app's sign-in settings are missing)."}</small>
+     <form class="add" id="repoform"><select name="slug" required aria-label="Club"><option value="">A club's own repo…</option>${CLUBS.map(k=>`<option value="${k.slug}">${esc(k.name)}${d.repos[k.slug]?" ✓":""}</option>`).join("")}</select><input name="repo" type="url" placeholder="https://github.com/owner/name (blank removes)" aria-label="Repo address"><button class="btn sm">Save</button></form></div>
+     ${d.github.ready?`<button class="btn sm" id="ghall">Re-check everyone</button>`:""}</div>`);
+  const ga=$("#ghall");if(ga)ga.onclick=async()=>{ga.disabled=true;let from=0;for(;;){const r=await call("/api/admin/github-sync",{from});if(!("checked" in r))break;ga.textContent=`Checked ${r.checked} of ${r.total}`;if(r.done)break;from=r.checked}toast("GitHub access re-checked.")};
+  $("#repoform").onsubmit=async e=>{e.preventDefault();const r=await call("/api/admin/repo",{slug:e.target.slug.value,repo:e.target.repo.value.trim()});if(r.sites){toast("Saved.");adminView()}};
   box.querySelectorAll("[data-rq]").forEach(b=>b.onclick=async()=>{const r=await call("/api/admin/request",{id:b.dataset.rq,action:b.dataset.a});if(r.sites){renderAdmin(r);if(b.dataset.a==="approve")toast("Approved.")}});
   box.querySelectorAll("[data-rq][data-a=approve]").forEach(b=>b.addEventListener("click",()=>{b.disabled=true;b.textContent="Working…"}));
   box.querySelectorAll("[data-al]").forEach(b=>b.onclick=async()=>{const r=await call("/api/admin/alias",{alias:b.dataset.al,action:b.dataset.a});if(r.sites)renderAdmin(r)});
@@ -218,7 +298,9 @@ async function renderAdmin(d){
   $("#home").href=CFG.main+"/";
   const m=await (await fetch("/api/me")).json().catch(()=>({}));
   LIVE=new Set(CFG.live||[]);
-  if(m.user){ME=m.user;const q=new URLSearchParams(location.search);if(q.has("add")){history.replaceState(0,"","/manage/");openAdd(CLUBS.some(k=>k.slug===q.get("add"))?q.get("add"):"",q.get("kind"))}else dash()}else gate();
+  if(m.user){ME=m.user;setGH(await call("/api/github"));const q=new URLSearchParams(location.search);
+    if(q.has("gh")){history.replaceState(0,"","/manage/");setTimeout(()=>toast(GHSAY[q.get("gh")]||GHSAY.failed),300)}
+    if(q.has("add")){history.replaceState(0,"","/manage/");openAdd(CLUBS.some(k=>k.slug===q.get("add"))?q.get("add"):"",q.get("kind"))}else dash()}else gate();
 })();
 </script>
 </body>

@@ -11,7 +11,15 @@ let claudeCalls = [];
 const { generateKeyPairSync, createVerify } = await import("node:crypto");
 const ghKeys = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs1", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
 const ghCalls = [], ghRepos = new Set();
+// people on the pretend GitHub: the code they'd come back with, and who they are
+const ghPeople = { "code-micah-1": { id: 1001, login: "micah-gh" }, "code-kid-22": { id: 1002, login: "kid-gh" }, "code-teach-3": { id: 1003, login: "teach-gh" } };
+const ghCollab = new Set(), ghInvites = new Map(); let ghInviteSeq = 500, ghSecretSeen = "";
+const ghById = (id) => Object.values(ghPeople).find((p) => p.id === +id), ghByLogin = (l) => Object.values(ghPeople).find((p) => p.login === l);
 function github(u, o) {
+  if (o.headers.authorization.startsWith("Bearer ghu_")) {   // a person's one-time pass: only "who am I?"
+    const who = ghPeople[o.headers.authorization.slice(11)];
+    return new Response(JSON.stringify(u.endsWith("/user") && who ? who : {}), { status: u.endsWith("/user") && who ? 200 : 403 });
+  }
   const path = u.slice("https://api.github.com".length), auth = o.headers.authorization.slice(7), body = o.body ? JSON.parse(o.body) : null;
   const J = (x, status = 200) => new Response(JSON.stringify(x), { status });
   if (path.startsWith("/orgs/brophyprep-club/installation") || path.startsWith("/app/")) {
@@ -23,10 +31,24 @@ function github(u, o) {
   if (auth !== "ghs_test") return J({}, 401);
   ghCalls.push({ method: o.method, path, body });
   if (path === "/orgs/brophyprep-club/repos") { if (ghRepos.has(body.name)) return J({}, 422); ghRepos.add(body.name); return J({}, 201); }
+  let m;
+  if ((m = path.match(/^\/user\/(\d+)$/))) return ghById(m[1]) ? J(ghById(m[1])) : J({}, 404);
+  if ((m = path.match(/^\/repos\/brophyprep-club\/([^/]+)\/collaborators\/([^/]+)$/))) {
+    const key = m[1] + "/" + m[2], who = ghByLogin(m[2]);
+    if (!ghRepos.has(m[1]) || !who) return J({}, 404);
+    if (o.method === "GET" || !o.method) return new Response(null, { status: ghCollab.has(key) ? 204 : 404 });
+    if (o.method === "DELETE") { ghCollab.delete(key); return new Response(null, { status: 204 }); }
+    if (ghCollab.has(key)) return new Response(null, { status: 204 });
+    ghInvites.set(++ghInviteSeq, { repo: m[1], invitee: who }); return J({ id: ghInviteSeq }, 201);
+  }
+  if ((m = path.match(/^\/repos\/brophyprep-club\/([^/]+)\/invitations(?:\?.*)?$/))) return J([...ghInvites].filter(([, i]) => i.repo === m[1]).map(([id, i]) => ({ id, invitee: i.invitee })));
+  if ((m = path.match(/^\/repos\/brophyprep-club\/([^/]+)\/invitations\/(\d+)$/))) { ghInvites.delete(+m[2]); return new Response(null, { status: 204 }); }
   return J({}, 201);
 }
 globalThis.fetch = async (u, o = {}) => {
   u = String(u);
+  if (u === "https://github.com/login/oauth/access_token") { const b = JSON.parse(o.body); ghSecretSeen = b.client_secret;
+    return new Response(JSON.stringify(b.client_id === "Iv1.test" && b.client_secret === "gh-secret" && ghPeople[b.code] && b.redirect_uri === "https://my.brophyprep.club/api/github/callback" ? { access_token: "ghu_" + b.code } : { error: "bad_verification_code" })); }
   if (u.startsWith("https://api.github.com/")) return github(u, o);
   if (u.startsWith("https://brophyprep-club.github.io/")) return new Response("<html><body><h1>New club site</h1></body></html>", { headers: { "content-type": "text/html" } });
   if (u.startsWith("https://sites.google.com/view/oddclub")) return new Response("<html><body><h1>FLAGME</h1></body></html>", { headers: { "content-type": "text/html" } });
@@ -163,7 +185,7 @@ r = await owner("/api/request", { slug: spare[0], kind: "ai", wantsRepo: true, g
 check("a repo request waits while GitHub isn't connected", r.j.auto === false && r.j.why.startsWith("GitHub isn't connected") && ghCalls.length === 0);
 env.GITHUB_APP_ID = "4242"; env.GITHUB_APP_KEY = ghKeys.privateKey;
 r = await owner("/api/request", { slug: "ai-innovation-council", kind: "ai", wantsRepo: true, github: "octocat, @second-user, bad_name!, ../x" });
-let mine = r.j.requests[0];
+let mine = r.j.requests.find((x) => x.slug === "ai-innovation-council");   // not [0]: two requests can share a millisecond
 check("a recorded leader is approved without an admin", r.j.auto === true && mine.status === "approved" && mine.doneBy === "auto");
 check("the repo is made in the organization", ghCalls[0].path === "/orgs/brophyprep-club/repos" && ghCalls[0].body.name === "ai-innovation-council" && mine.made.repo === "https://github.com/brophyprep-club/ai-innovation-council");
 const puts = ghCalls.filter((c) => c.path.includes("/contents/"));
@@ -171,7 +193,7 @@ check("it gets a starter page and the rules file", puts.map((c) => c.path.split(
 const starter = Buffer.from(puts[0].body.content, "base64").toString();
 check("the starter page has the club's name and the back link", starter.includes("AI Innovation Council") && starter.includes('href="https://brophyprep.club/"'));
 check("hosting is switched on", ghCalls.some((c) => c.path === "/repos/brophyprep-club/ai-innovation-council/pages" && c.body.source.branch === "main"));
-check("only real GitHub usernames are invited", mine.made.invited.join() === "octocat,second-user" && mine.made.failed.length === 2 && !ghCalls.some((c) => c.path.includes("..")));
+check("typed GitHub usernames are never given access", mine.made.invited.length === 0 && !ghCalls.some((c) => c.path.includes("/collaborators/")));
 check("the club's address shows the new site", (await page(PUB + "/ai-innovation-council/")).status, 200);
 r = await owner("/api/request", { slug: spare[1], kind: "google", url: "https://sites.google.com/view/oddclub" });
 check("a leader's link Claude flags still waits for an admin", r.j.auto === false && r.j.why.startsWith("Claude flagged"));
@@ -183,6 +205,85 @@ check("no repo is made until an admin approves", r.j.auto === false && ghCalls.l
 ad = await owner("/api/admin"); ad = await owner("/api/admin/request", { id: ad.j.requests.find((x) => x.slug === spare[2]).id, action: "approve" });
 check("then the admin's approval makes it", ghCalls.length > n0 && (await page(PUB + "/" + spare[2] + "/")).status === 200);
 for (const x of (await owner("/api/admin")).j.requests) await owner("/api/admin/request", { id: x.id, action: "deny" });
+
+console.log("-- GitHub accounts");
+const AIC = "ai-innovation-council", gh = (who) => who("/api/github");
+const calls = (re, method) => ghCalls.filter((c) => re.test(c.path) && (!method || c.method === method)).length;
+check("signed out: nothing", (await as("")("/api/github")).status, 401);
+check("not offered on the public address", (await worker.fetch(new Request(PUB + "/api/github/start", { method: "POST", headers: { origin: PUB, cookie: ow.cookie } }), env)).status, 404);
+check("connecting is refused until the app's sign-in settings exist", (await owner("/api/github/start", {})).status, 503);
+env.GITHUB_CLIENT_ID = "Iv1.test"; env.GITHUB_CLIENT_SECRET = "gh-secret";
+const start = async (cookie) => { const r = await worker.fetch(new Request(O + "/api/github/start", { method: "POST", headers: { origin: O, cookie, "content-type": "application/json" }, body: "{}" }), env);
+  const to = new URL((await r.json()).url); return { to, state: to.searchParams.get("state"), ticket: r.headers.get("set-cookie") }; };
+const finish = async (cookie, ticket, state, code) => (await worker.fetch(new Request(`${O}/api/github/callback?code=${code}&state=${state}`, { headers: { cookie: cookie + (ticket ? "; " + ticket.split(";")[0] : "") }, redirect: "manual" }), env)).headers.get("location");
+let s1 = await start(ow.cookie);
+check("it sends people to GitHub with our app, our return address and a one-time ticket", s1.to.origin + s1.to.pathname === "https://github.com/login/oauth/authorize" && s1.to.searchParams.get("client_id") === "Iv1.test" && s1.to.searchParams.get("redirect_uri") === O + "/api/github/callback" && s1.state.length >= 30);
+check("it asks for no access to anyone's repositories", s1.to.searchParams.has("scope"), false);
+check("the ticket is HttpOnly, Secure and only for this", /HttpOnly/.test(s1.ticket) && /Secure/.test(s1.ticket) && /Path=\/api\/github/.test(s1.ticket) && /SameSite=Lax/.test(s1.ticket));
+check("an answer with the wrong ticket number is refused", await finish(ow.cookie, s1.ticket, "x".repeat(32), "code-micah-1"), O + "/manage/?gh=state");
+check("an answer with no ticket is refused", await finish(ow.cookie, null, s1.state, "code-micah-1"), O + "/manage/?gh=state");
+check("one person's ticket doesn't work in another person's session", await finish(kid.cookie, s1.ticket, s1.state, "code-kid-22"), O + "/manage/?gh=state");
+check("a made-up code from GitHub is refused", await finish(ow.cookie, s1.ticket, s1.state, "code-nobody-9"), O + "/manage/?gh=failed");
+check("nothing was linked by any of that", (await gh(owner)).j.link, null);
+s1 = await start(ow.cookie);
+check("the real answer links the account", await finish(ow.cookie, s1.ticket, s1.state, "code-micah-1"), O + "/manage/?gh=ok");
+let view = (await gh(owner)).j;
+check("the dashboard shows the verified username and number", view.link.login === "micah-gh" && view.link.id === 1001 && view.link.avatar === "https://avatars.githubusercontent.com/u/1001?s=96");
+check("the app's secret went only to GitHub, and the person's pass was not kept", ghSecretSeen === "gh-secret" && !store.get("state").includes("ghu_") && !store.get("state").includes("gh-secret"));
+const site = (v, slug) => v.sites.find((x) => x.slug === slug);
+check("they are invited to their club's repo, to edit", site(view, AIC).access.status === "pending" && site(view, AIC).access.invite === "https://github.com/brophyprep-club/ai-innovation-council/invitations" && ghCalls.find((c) => c.method === "PUT" && c.path.endsWith("/collaborators/micah-gh")).body.permission === "push");
+check("a club's own outside repo is shown but never touched", site(view, "fpv").repo === "https://github.com/ElMagoCT/brophy-fpv-club" && site(view, "fpv").access.status === "external" && !ghCalls.some((c) => /brophy-fpv-club|ElMagoCT/.test(c.path)));
+check("never the site's own repo or the organization's members", ghCalls.some((c) => /brophyprep\.club|\/orgs\/[^/]+\/(members|memberships|teams)|\/admin/.test(c.path)), false);
+view = (await owner("/api/github/sync", {})).j;
+check("checking again doesn't send a second invitation", calls(/ai-innovation-council\/collaborators\/micah-gh$/, "PUT") === 1 && site(view, AIC).access.status === "pending");
+for (const [id, i] of ghInvites) if (i.invitee.id === 1001) { ghInvites.delete(id); ghCollab.add(i.repo + "/micah-gh"); }   // Micah accepts
+view = (await owner("/api/github/sync", {})).j;
+check("after accepting, access shows as granted", site(view, AIC).access.status, "granted");
+ghPeople["code-micah-1"].login = "micah-renamed"; ghCollab.delete(AIC + "/micah-gh"); ghCollab.add(AIC + "/micah-renamed");
+view = (await owner("/api/github/sync", {})).j;
+check("a changed username is followed by its number", view.link.login === "micah-renamed" && site(view, AIC).access.status === "granted");
+let s2 = await start(kid.cookie);
+check("a GitHub account can't be linked to two people", await finish(kid.cookie, s2.ticket, s2.state, "code-micah-1"), O + "/manage/?gh=taken");
+s2 = await start(kid.cookie);
+check("another person links their own", await finish(kid.cookie, s2.ticket, s2.state, "code-kid-22"), O + "/manage/?gh=ok");
+view = (await gh(kidA)).j;
+check("they are invited only where they are an editor", site(view, spare[2]).access.status === "pending" && calls(/collaborators\/kid-gh$/, "PUT") === 1 && !ghCalls.some((c) => c.path.includes(AIC + "/collaborators/kid-gh")));
+check("someone else's club stays closed to them", (await kidA("/api/club/workspace?slug=fpv")).status, 403);
+await owner("/api/club/editors", { slug: spare[2], email: "kid27@brophybroncos.org", action: "remove" });
+check("removed as an editor: the open invitation is withdrawn", [...ghInvites.values()].some((i) => i.invitee.id === 1002), false);
+check("and the dashboard no longer lists it", site((await gh(kidA)).j, spare[2]) === undefined);
+ghCollab.add(AIC + "/teach-gh");                              // this teacher already had access, given by a person
+await owner("/api/club/editors", { slug: AIC, email: "ateacher@brophyprep.org", action: "add" });
+let s3 = await start(t1.cookie); await finish(t1.cookie, s3.ticket, s3.state, "code-teach-3");
+check("access someone already had counts as granted, with no invitation", site((await gh(teach)).j, AIC).access.status === "granted" && calls(/collaborators\/teach-gh$/, "PUT") === 0);
+await owner("/api/club/editors", { slug: AIC, email: "ateacher@brophyprep.org", action: "remove" });
+check("and is never taken away by this site", ghCollab.has(AIC + "/teach-gh") && calls(/collaborators\/teach-gh$/, "DELETE") === 0);
+r = await owner("/api/admin/github-sync", { from: 0 });
+check("an admin can re-check everyone", r.j.done === true && r.j.total === 3);
+check("a student can't", (await kidA("/api/admin/github-sync", { from: 0 })).status, 403);
+view = (await owner("/api/github/disconnect", {})).j;
+check("disconnecting removes the link and the access this site gave", view.link === null && !ghCollab.has(AIC + "/micah-renamed") && site(view, AIC).access.status === "connect");
+check("nothing about them is left in storage", /micah-renamed|"1001"|:1001/.test(store.get("state")), false);
+
+console.log("-- repos and AI prompts");
+let ws = (await owner("/api/club/workspace?slug=" + AIC)).j;
+check("a managed site knows its repo and live address", ws.repo === "https://github.com/brophyprep-club/ai-innovation-council" && ws.live === PUB + "/ai-innovation-council/" && ws.managed === true);
+const P = ws.prompts.build;
+check("the build prompt is about this club", ["AI Innovation Council", ws.repo, ws.live, "curious about AI", "club period C1", "CLAUDE.md", "`main`", "Back to brophyprep.club", "/ai-innovation-council/", "[Describe your request here]", "Work only inside this club's repository"].every((x) => P.includes(x)));
+check("the continue prompt protects existing work", ["keep working on", "Keep the existing design", "look through every page", ws.repo, "[Describe your request here]"].every((x) => ws.prompts.continue.includes(x)));
+check("prompts carry no emails, keys or passes", /@brophy|@gmail|sk-ant|ghs_|ghu_|gh-secret|BEGIN/.test(JSON.stringify(ws.prompts) + JSON.stringify((await owner("/api/club/workspace?slug=fpv")).j.prompts)), false);
+ws = (await owner("/api/club/workspace?slug=fpv")).j;
+check("a club's own repo: prompt says publishing is theirs", ws.managed === false && ws.prompts.continue.includes("belongs to the club") && ws.prompts.continue.includes("https://github.com/ElMagoCT/brophy-fpv-club"));
+ws = (await owner("/api/club/workspace?slug=chess")).j;
+check("a Google Site gets a writing prompt, not a code one", ws.kind === "google" && ws.repo === null && ws.prompts.kind === "content" && ws.prompts.content.includes("Google Sites") && ws.prompts.content.includes("Chess"));
+ws = (await owner("/api/club/workspace?slug=" + spare[5])).j;
+check("a club with nothing yet has no made-up repo", ws.kind === "none" && ws.repo === null && ws.live === null);
+check("an admin can record a club's own repo", (await owner("/api/admin/repo", { slug: "racing", repo: "https://github.com/some-owner/racing-site/" })).j.repos?.racing?.url, "https://github.com/some-owner/racing-site");
+check("which then shows on that site", (await owner("/api/club/workspace?slug=racing")).j.repo, "https://github.com/some-owner/racing-site");
+check("not a repo inside the organization", (await owner("/api/admin/repo", { slug: "racing", repo: "https://github.com/brophyprep-club/brophyprep.club" })).status, 400);
+check("not something that isn't a GitHub repo", (await owner("/api/admin/repo", { slug: "racing", repo: "https://evil.example/x/y" })).status, 400);
+check("a student can't record one", (await kidA("/api/admin/repo", { slug: "chess", repo: "https://github.com/a/b" })).status, 403);
+check("the public never sees the repo list file", (await worker.fetch(new Request(PUB + "/repos.json"), env)).status, 404);
 
 console.log("-- extra addresses");
 r = await kidA("/api/club/alias", { slug: "chess", alias: " Check Mate ", action: "add" });
