@@ -222,7 +222,7 @@ async function api(req, env, url) {
       const trusted = leader || me.admin;
       const hasSite = !!((await asset(env, url, "/mirror.json"))[slug] || st.sites[slug]);
       if (!trusted && txt(body.note, 300).length < 15)
-        return json({ needNote: true, error: "It doesn't look like you're recorded as a leader of this club. Add a note explaining your situation, and an admin will review it." }, 409);
+        return json({ needNote: true, error: "It doesn't look like you're recorded as a leader of this club. Add a note explaining your situation, and a brophyprep.club admin will review it." }, 409);
       const id = crypto.randomUUID().slice(0, 8);
       const reqst = { id, slug, kind, url: site, repo: txt(body.repo, 120), wantsRepo: body.wantsRepo === true, mod, github: txt(body.github, 120), note: txt(body.note, 300), by: me.email, name: me.name, at: Date.now(), status: "pending", leader };
       st.requests[id] = reqst; await saveState(env, st);

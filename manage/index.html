@@ -82,7 +82,7 @@ function dash(){
 }
 async function loadMine(){
   const d=await call("/api/request"),box=$("#minebox");if(!box||!(d.requests||[]).length)return;
-  const say={pending:"Waiting for an admin",approved:"Approved",denied:"Turned down"};
+  const say={pending:"Waiting for a brophyprep.club admin",approved:"Approved",denied:"Turned down"};
   box.innerHTML=`<div class="sect">Your requests</div><div class="panel">${d.requests.map(r=>`<div class="row"><div class="t"><b>${esc(nm(r.slug))}</b><small>${KIND[r.kind]} · asked ${when(r.at)}${r.status==="pending"&&r.why?" · "+esc(r.why):""}</small>${madeLine(r)}</div><span class="tag ${r.status}">${say[r.status]}</span></div>`).join("")}</div>`;
 }
 const nm=s=>(CLUBS.find(c=>c.slug===s)||{name:s}).name;
@@ -104,10 +104,10 @@ function addView(){
     <label>Teacher moderator's email <span class="opt">(optional; they can manage the page too)</span><input type="email" name="mod" placeholder="name@brophyprep.org"></label>
     <label>Anything an admin should know <span class="opt">(optional)</span><input type="text" name="note" maxlength="300"></label>
     <button class="btn primary big">Send</button>
-    <small style="color:var(--soft)">If the school's club list has you as a leader or moderator of this club, it is set up right away. Otherwise a site admin approves it. Nobody is emailed: check back here under "Your requests".</small>
+    <small style="color:var(--soft)">If the school's club list has you as a leader or moderator of this club, it is set up right away. Otherwise a brophyprep.club admin approves it. Nobody is emailed: check back here under "Your requests".</small>
   </form>
   <dialog id="notedlg"><form id="noteform" class="notebox"><h3>One more thing</h3>
-    <p>It doesn't look like you're recorded as a leader of this club. Write a short note explaining your situation, and a site admin will review it.</p>
+    <p>It doesn't look like you're recorded as a leader of this club. Write a short note explaining your situation, and a brophyprep.club admin will review it.</p>
     <textarea id="notetext" required minlength="15" maxlength="300" rows="4" placeholder="For example: I took over as president this semester; Mr. Smith is our moderator."></textarea>
     <div class="acts"><button class="btn primary">Send to an admin</button><button type="button" class="btn" onclick="notedlg.close()">Cancel</button></div></form></dialog>`;
   const f=$("#ask"),sync=()=>{const k=f.kind.value;$("#lurl").hidden=k==="ai";$("#lrepo").hidden=k==="google";$("#addr").innerHTML=f.slug.value?`brophyprep.club/<b>${f.slug.value}</b>`:""};
@@ -118,7 +118,7 @@ function addView(){
     btn.disabled=false;btn.textContent="Send";
     if(r.needNote){$("#notedlg").showModal();$("#notetext").value=f.note.value;$("#notetext").focus();return}
     if(r.requests){const m=await call("/api/me");if(m.user)ME=m.user;const mk=r.requests[0].made;
-      toast(!r.auto?"Sent. A site admin will look at it.":mk&&mk.error?"Approved, but "+mk.error:mk?"Approved. Your repo is ready.":"Approved. Your page is set up.");go("home")}};
+      toast(!r.auto?"Sent. A brophyprep.club admin will look at it.":mk&&mk.error?"Approved, but "+mk.error:mk?"Approved. Your repo is ready.":"Approved. Your page is set up.");go("home")}};
   $("#noteform").onsubmit=e=>{e.preventDefault();f.note.value=$("#notetext").value.trim();$("#notedlg").close();f.requestSubmit()};
 }
 
@@ -172,7 +172,7 @@ function drawClub(box,d){
    <div class="people"><span class="person">${d.listed} from the school's club list</span>${d.editors.map(e=>`<span class="person${/@(brophybroncos|brophyprep)\.org$/.test(e)?"":" out"}">${esc(e)}<button aria-label="Remove ${esc(e)}" data-e="${esc(e)}">×</button></span>`).join("")}</div>
    <form class="add"><input name="e" type="email" required placeholder="classmate@brophybroncos.org" aria-label="Email to add"><button class="btn sm">Add</button></form>`;
   box.querySelectorAll(".person button[data-e]").forEach(b=>b.onclick=async()=>drawClub(box,await call("/api/club/editors",{slug:d.slug,email:b.dataset.e,action:"remove"})));
-  const SAY={approved:"live",pending:"waiting for an admin",denied:"turned down"};
+  const SAY={approved:"live",pending:"waiting for a brophyprep.club admin",denied:"turned down"};
   box.insertAdjacentHTML("beforeend",`<div class="lab" style="margin-top:22px">Extra addresses</div>
    <small class="hint">Short addresses that also open this club's page, like brophyprep.club/drones. Claude checks that each one fits your club and doesn't belong to another club. Up to 3.</small>
    <div class="people">${(d.aliases||[]).map(a=>`<span class="person al ${a.status}" title="${esc(a.note)}">brophyprep.club/${esc(a.name)} · ${SAY[a.status]}<button aria-label="Remove ${esc(a.name)}" data-al="${esc(a.name)}">×</button></span>`).join("")||`<span class="person">None yet</span>`}</div>
@@ -182,7 +182,7 @@ function drawClub(box,d){
   box.querySelectorAll("[data-al]").forEach(b=>b.onclick=async()=>{const r=await call("/api/club/alias",{slug:d.slug,alias:b.dataset.al,action:"remove"});if(r.slug)drawClub(box,r)});
   box.querySelector("form.alias").onsubmit=async ev=>{ev.preventDefault();const btn=ev.target.querySelector("button");btn.disabled=true;btn.textContent="Checking…";
     const r=await call("/api/club/alias",{slug:d.slug,alias:ev.target.a.value,action:"add"});btn.disabled=false;btn.textContent="Ask for it";
-    if(r.slug){const mineA=r.aliases.find(a=>a.name===ev.target.a.value.trim().toLowerCase().replace(/[\s_]+/g,"-"));toast(mineA&&mineA.status==="approved"?"Approved. That address works now.":"Sent to an admin to decide.");drawClub(box,r);if(VIEW==="admin")renderAdmin()}};
+    if(r.slug){const mineA=r.aliases.find(a=>a.name===ev.target.a.value.trim().toLowerCase().replace(/[\s_]+/g,"-"));toast(mineA&&mineA.status==="approved"?"Approved. That address works now.":"Sent to a brophyprep.club admin to decide.");drawClub(box,r);if(VIEW==="admin")renderAdmin()}};
   box.querySelector("form").onsubmit=async ev=>{ev.preventDefault();const email=ev.target.e.value.trim().toLowerCase();
     let r=await call("/api/club/editors",{slug:d.slug,email,action:"add"});
     if(r.needConfirm){if(!confirm(email+" isn't a Brophy email.\n\nOnly add it if you know this person and you're sure their account is secure. They will be able to edit this club's page.\n\nAdd anyway?"))return;
