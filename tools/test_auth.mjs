@@ -10,6 +10,10 @@ let claudeCalls = [];
 globalThis.fetch = async (u, o = {}) => {
   u = String(u);
   if (u.includes("googleapis.com/oauth2/v3/certs")) return new Response(JSON.stringify({ keys: [jwk] }));
+  if (u.startsWith("https://api.anthropic.com/v1/messages") && o.body.includes('"decision"')) { claudeCalls.push({ headers: o.headers, body: JSON.parse(o.body) });   // "may this club have this address?"
+    const wants = /Requested address: \/([a-z0-9-]+)/.exec(JSON.parse(o.body).messages[0].content)[1];
+    return new Response(JSON.stringify({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(wants === "sports" ? { decision: "ask", reason: "Several clubs could claim it." } : { decision: "approve", reason: "Fits the club." }) }], usage: {} })); }
+  if (u.startsWith("https://sites.google.com/view/chessclub")) return new Response(`<html><body><h1>Chess Club</h1></body></html>`, { headers: { "content-type": "text/html" } });
   if (u.startsWith("https://api.anthropic.com/v1/messages")) { claudeCalls.push({ headers: o.headers, body: JSON.parse(o.body) });
     return new Response(JSON.stringify({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: JSON.stringify({ verdict: "ok", summary: "A normal club page.", notes: [] }) }], usage: { input_tokens: 9000, output_tokens: 200 } })); }
   if (u.startsWith("https://www.brophyracing.club/")) return new Response(`<html><body><h1>Racing</h1><a href="/standings">Standings</a><script>secret()</script></body></html>`, { headers: { "content-type": "text/html" } });
@@ -50,7 +54,7 @@ check("owner signs in", ow.status, 200); check("owner role", ow.j.user?.role, "o
 check("owner's clubs come from the school list", ow.j.user?.clubs.includes("fpv") && ow.j.user?.clubs.includes("rc"));
 check("cookie is HttpOnly + Secure", /HttpOnly/.test(ow.raw) && /Secure/.test(ow.raw));
 check("cookie holds only email, name, expiry", Object.keys(JSON.parse(Buffer.from(ow.cookie.split("=")[1].split(".")[0], "base64url"))).sort().join(), "email,exp,name");
-check("tampered cookie refused", await session(new Request(O, { headers: { cookie: ow.cookie.replace(/.$/, (c) => (c === "A" ? "B" : "A")) } }), env), null);
+check("tampered cookie refused", await session(new Request(O, { headers: { cookie: ow.cookie.replace(/.(?=.{6}$)/, (c) => (c === "A" ? "B" : "A")) } }), env), null);
 const kid = await login(stu("kid27@brophybroncos.org")); const kidA = as(kid.cookie);
 check("ordinary student: student role, no clubs", kid.j.user?.role + ":" + kid.j.user?.clubs.length, "student:0");
 check("sign-in from another site refused", (await login(stu(OWNER), "https://evil.example")).status, 403);
@@ -105,8 +109,59 @@ check("it read two pages, scripts stripped", r.j.reviews.racing.pages.join() ===
 check("cost is recorded (cents)", r.j.reviews.racing.cents, 0.1);
 check("club with no site can't be reviewed", (await owner("/api/admin/review", { slug: "chess" })).status, 404);
 
-console.log("-- two addresses");
+console.log("-- asking for a page");
 const hit = (u, h = {}) => worker.fetch(new Request(u, { headers: h, redirect: "manual" }), env);
+
+globalThis.HTMLRewriter ??= class { on() { return this; } transform(r) { return r; } };   // Cloudflare-only; a pass-through is enough here
+const page = (u, ctx) => worker.fetch(new Request(u, { headers: { accept: "text/html" }, redirect: "manual" }), env, ctx);
+check("a listed club with no page opens its card", (await page(PUB + "/chess/")).headers.get("location"), PUB + "/?club=chess");
+check("link must be https and public", (await kidA("/api/request", { slug: "chess", kind: "google", url: "http://10.0.0.1/" })).status, 400);
+check("link can't point back at this site", (await kidA("/api/request", { slug: "chess", kind: "google", url: "https://brophyprep.club/fpv/" })).status, 400);
+check("club must be on the list", (await kidA("/api/request", { slug: "made-up", kind: "google" })).status, 400);
+r = await kidA("/api/request", { slug: "chess", kind: "google", url: "https://sites.google.com/view/chessclub/home", note: "<b>hi</b>" });
+check("request is saved as waiting", r.j.requests?.[0]?.status, "pending");
+check("asking twice is refused", (await kidA("/api/request", { slug: "chess", kind: "google" })).status, 400);
+check("a student can't approve it", (await kidA("/api/admin/request", { id: r.j.requests[0].id, action: "approve" })).status, 403);
+ad = await owner("/api/admin");
+check("admin sees it, with Claude's read of the site", ad.j.requests?.[0]?.ai?.verdict, "ok");
+check("the note can't carry HTML", ad.j.requests[0].note, "bhi/b");
+check("still no page before approval", (await page(PUB + "/chess/")).status, 302);
+ad = await owner("/api/admin/request", { id: ad.j.requests[0].id, action: "approve" });
+check("approved: gone from the waiting list", ad.j.requests.length, 0);
+check("approved: the club's page is live", (await page(PUB + "/chess/")).status, 200);
+check("approved: the home page is told", (await (await hit(PUB + "/api/config")).json()).live.join(), "chess");
+check("approved: Claude's review is on file", ad.j.reviews.chess?.verdict, "ok");
+check("approved: the asker can manage the club", (await kidA("/api/club?slug=chess")).j.site, "https://sites.google.com/view/chessclub/");
+
+console.log("-- extra addresses");
+r = await kidA("/api/club/alias", { slug: "chess", alias: " Check Mate ", action: "add" });
+check("Claude approves a fitting address", r.j.aliases?.find((a) => a.name === "check-mate")?.status, "approved");
+check("Claude was shown every club", claudeCalls.at(-1).body.messages[0].content.includes("(/fpv)") && claudeCalls.at(-1).body.model === "claude-haiku-5-5");
+check("it works right away", (await page(PUB + "/check-mate/")).status, 200);
+r = await kidA("/api/club/alias", { slug: "chess", alias: "sports", action: "add" });
+check("an address Claude isn't sure about waits for an admin", r.j.aliases.find((a) => a.name === "sports").status, "pending");
+check("and doesn't work yet", (await page(PUB + "/sports/")).status, 404);
+ad = await owner("/api/admin/alias", { alias: "sports", action: "approve" });
+check("admin approves it", (await page(PUB + "/sports/")).status, 200);
+for (const bad of ["fpv", "robotics", "admin", "api", "brophy", "a", "x".repeat(31), "../etc"])
+  check("refused address: " + bad.slice(0, 12), (await kidA("/api/club/alias", { slug: "chess", alias: bad, action: "add" })).status, 400);
+check("another club can't take a used address", (await owner("/api/club/alias", { slug: "fpv", alias: "check-mate", action: "add" })).status, 400);
+check("can't ask for a club you don't run", (await kidA("/api/club/alias", { slug: "fpv", alias: "drones", action: "add" })).status, 403);
+r = await kidA("/api/club/alias", { slug: "chess", alias: "knights", action: "add" });
+check("at most 3 per club", (await kidA("/api/club/alias", { slug: "chess", alias: "rooks", action: "add" })).status, 400);
+r = await kidA("/api/club/alias", { slug: "chess", alias: "knights", action: "remove" });
+check("a club can give one back", r.j.aliases.some((a) => a.name === "knights"), false);
+check("without a Claude key, an admin decides", await (async () => { const k = store.get("secret:anthropic"); store.delete("secret:anthropic"); const x = await kidA("/api/club/alias", { slug: "chess", alias: "pawns", action: "add" }); store.set("secret:anthropic", k); return x.j.aliases.find((a) => a.name === "pawns").status; })(), "pending");
+
+console.log("-- daily review");
+{ const st = JSON.parse(store.get("state")); st.reviews.racing.at = 1; store.set("state", JSON.stringify(st)); }
+const before = claudeCalls.length, jobs = [];
+await page(PUB + "/racing/", { waitUntil: (p) => jobs.push(p) }); await Promise.all(jobs);
+check("opening a club site with an old review re-reads it", JSON.parse(store.get("state")).reviews.racing.at > 1 && claudeCalls.length === before + 1);
+jobs.length = 0; await page(PUB + "/racing/", { waitUntil: (p) => jobs.push(p) }); await Promise.all(jobs);
+check("but not again the same day", claudeCalls.length, before + 1);
+
+console.log("-- two addresses");
 check("public address has no sign-in API", (await worker.fetch(new Request(PUB + "/api/login", { method: "POST", headers: { origin: PUB, cookie: ow.cookie, "content-type": "application/json" }, body: "{}" }), env)).status, 404);
 check("public address has no admin API, even with the cookie", (await hit(PUB + "/api/admin", { cookie: ow.cookie })).status, 404);
 check("a club page's script can't post to the account address", (await worker.fetch(new Request(O + "/api/admin/admins", { method: "POST", headers: { origin: PUB, cookie: ow.cookie, "content-type": "application/json" }, body: JSON.stringify({ email: "evil@gmail.com", action: "add" }) }), env)).status, 403);

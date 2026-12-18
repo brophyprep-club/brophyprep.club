@@ -74,16 +74,16 @@
     <form id="f">
       <label>Club name<input type="text" id="name" required placeholder="Chess Club"></label>
       <div class="addr" id="addr">brophyprep.club/<b>yourclub</b></div>
-      <label>Teacher moderator's email<input type="email" required placeholder="name@brophyprep.org"></label>
-      <label>Other students who can edit <span class="opt">(school emails, separated by commas)</span><input type="text" placeholder="jsmith27@brophybroncos.org, …"></label>
+      <label class="later">Teacher moderator's email<input type="email" required placeholder="name@brophyprep.org"></label>
+      <label class="later">Other students who can edit <span class="opt">(school emails, separated by commas)</span><input type="text" placeholder="jsmith27@brophybroncos.org, …"></label>
       <div><div class="lab">How will you build it?</div>
         <div class="opts" id="way">
           <label><input type="radio" name="w" value="a" checked>A<small>Google Site</small></label>
           <label><input type="radio" name="w" value="b">B<small>AI builds it</small></label>
           <label><input type="radio" name="w" value="c">C<small>My own</small></label>
         </div></div>
-      <div id="fa"><label>Link to your Google Site <span class="opt">(can add later)</span><input type="url" placeholder="https://sites.google.com/…"></label></div>
-      <div id="fbc" hidden>
+      <div id="fa" class="later"><label>Link to your Google Site <span class="opt">(can add later)</span><input type="url" placeholder="https://sites.google.com/…"></label></div>
+      <div id="fbc" class="later" hidden>
         <div class="lab">Where does the code live?</div>
         <div class="opts two" id="repo">
           <label><input type="radio" name="r" value="new" checked>Give us a repo<small>We make one, set up and shared with you</small></label>
@@ -132,7 +132,7 @@ $("#n2").textContent=sited.length+" so far";
 let MIR=false, CFG={}, ME=null;
 const siteHref=k=>MIR?`/${k.slug}/`:k.url, siteTarget=()=>MIR?"":' target="_blank" rel="noopener"';
 function drawCards(){$("#grid").innerHTML=sited.map(k=>`<a class="club" style="--b:${CAT[k.cat]}" href="${siteHref(k)}"${siteTarget()}>
-  <div class="pic"><img src="${k.img}" alt="${esc(k.name)} website" loading="lazy"></div>
+  <div class="pic${k.img?"":" nopic"}">${k.img?`<img src="${k.img}" alt="${esc(k.name)} website" loading="lazy">`:badge(k,"inl big")}</div>
   <div class="body">${badge(k)}<h3>${esc(k.name)}</h3><p class="clamp">${esc(k.blurb)}</p>
   <div class="path"><span>brophyprep.club/<b>${k.slug}</b></span><span class="arrow">→</span></div></div></a>`).join("")
   +`<a class="club ghost" style="--b:var(--red)" href="#start"><div><h3>Your club here</h3><p>Every club on the list below can have a page. Setting one up takes about ten minutes.</p><div class="path"><span>Start a site <span class="arrow">→</span></span></div></div></a>`;}
@@ -156,7 +156,8 @@ $("#per").onclick=e=>{if(e.target.dataset.p===undefined)return;per=e.target.data
 $("#q").oninput=draw; draw();
 
 /* club detail */
-$("#dir").onclick=e=>{const b=e.target.closest(".item");if(!b)return;const k=CLUBS.find(c=>c.slug===b.dataset.s);
+$("#dir").onclick=e=>{const b=e.target.closest(".item");if(b)openDetail(b.dataset.s)};
+function openDetail(s){const k=CLUBS.find(c=>c.slug===s);if(!k)return;
   $("#dlgin").innerHTML=`<button class="x" aria-label="Close" onclick="dlg.close()">×</button>
    <div class="dh" style="--b:${CAT[k.cat]}">${badge(k,"inl big")}<div><span class="tagc">${esc(k.cat)}</span><h3>${esc(k.name)}</h3></div></div>
    <dl><div><dt>Meets</dt><dd>${k.per||"Ask the moderator"}</dd></div><div><dt>Where</dt><dd>${esc(k.room)||"TBD"}</dd></div>${k.mod?`<div><dt>Moderator</dt><dd>${esc(k.mod)}</dd></div>`:""}</dl>
@@ -203,7 +204,15 @@ $("#name").oninput=e=>{
 $("#way").onchange=e=>{const a=e.target.value==="a";$("#fa").hidden=!a;$("#fbc").hidden=a};
 $("#repo").onchange=e=>{$("#fown").hidden=e.target.value!=="own"};
 {const c=new URLSearchParams(location.search).get("claim");if(c&&CLUBS.some(k=>k.slug===c))setTimeout(()=>claim(c),50)}
-$("#f").onsubmit=e=>{e.preventDefault();$("#sent").style.display="block"};
+$("#f").onsubmit=e=>{e.preventDefault();
+  if(!CFG.account){$("#sent").style.display="block";return}
+  // The real form is on the dashboard, after sign-in. Only the club and the choice travel in the link.
+  const s=$("#addr2").textContent,k={a:"google",b:"ai",c:"own"}[document.querySelector("#way input:checked").value];
+  location.href=dash()+"?add="+encodeURIComponent(CLUBS.some(c=>c.slug===s)?s:"")+"&kind="+k};
+function goLive(){document.querySelectorAll("#f .later").forEach(e=>e.hidden=true);document.querySelectorAll("#f .later input").forEach(i=>i.required=false);
+  $("#f .btn.big").textContent="Continue: sign in and finish";
+  (CFG.live||[]).forEach(s=>{const k=CLUBS.find(c=>c.slug===s);if(k&&!k.url){k.url=CFG.main+"/"+s+"/";sited.push(k)}});$("#n2").textContent=sited.length+" so far";
+  const c=new URLSearchParams(location.search).get("club");if(c&&CLUBS.some(k=>k.slug===c))setTimeout(()=>openDetail(c),80)}
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600)}
 
 /* Signing in happens on the account address (my.brophyprep.club), never on this page. This page only asks
@@ -214,7 +223,7 @@ function setMe(u){ME=u;$("#signin").lastChild.textContent=u?u.name:"Sign in";
   $("#segme").hidden=!u;$("#samplenote").hidden=!!u;showRole(u?"me":"leader")}
 function openSignin(){if(!CFG.account)return toast("Sign-in isn't switched on yet.");location.href=dash()}
 $("#signin").onclick=openSignin;
-(async()=>{try{const r=await fetch("/api/config");if(!r.ok)return;CFG=await r.json();MIR=!!CFG.mirror;drawCards();draw();
+(async()=>{try{const r=await fetch("/api/config");if(!r.ok)return;CFG=await r.json();MIR=!!CFG.mirror;if(CFG.account)goLive();drawCards();draw();
   const m=await (await fetch(CFG.account+"/api/whoami",{credentials:"include"})).json();if(m.user)setMe(m.user)}catch{}})();
 </script>
 </body>

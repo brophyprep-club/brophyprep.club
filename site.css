@@ -212,3 +212,4 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
 @media (max-width:760px){header nav{display:flex;margin-left:auto}header nav a:not(.navtab){display:none}header .btn{margin-left:0}}
 #adminbox .row .t{flex:1 1 100%}
 #adminbox .row{align-items:flex-start}
+.pic.nopic{display:grid;place-items:center;background:color-mix(in srgb,var(--b) 14%,var(--card))}

@@ -51,27 +51,92 @@ async function onCred(resp){
   // A club site can send people here with ?back=/itsaddress/ and get them back after sign-in.
   const back=new URLSearchParams(location.search).get("back");
   if(back&&/^\/[a-z0-9-]+\/[^\s]*$/i.test(back)&&!back.startsWith("//")){location.href=pub(back);return}
-  ME=j.user;dash();
+  ME=j.user;const q=new URLSearchParams(location.search);if(q.has("add")){history.replaceState(0,"","/manage/");openAdd(CLUBS.some(k=>k.slug===q.get("add"))?q.get("add"):"",q.get("kind"))}else dash();
 }
 async function signOut(){await fetch("/api/logout",{method:"POST"});if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();ME=null;gate();toast("Signed out.")}
 
 /* ---- signed in: the dashboard ---- */
+let VIEW="home", LIVE=new Set(), ADD={};
+const has=k=>k.url||LIVE.has(k.slug);
+const KIND={google:"Google Site",ai:"AI builds it",own:"Own site"};
 const card=k=>`<div class="site" data-s="${k.slug}" style="--b:${CAT[k.cat]}">
   <div class="shot${k.img?"":" none"}"${k.img?` style="background-image:url(/${k.img})"`:""}>${k.img?"":mono(k.name)}</div>
   <div class="in"><b>${esc(k.name)}</b><small>brophyprep.club/${k.slug}</small>
-  <div class="acts">${k.url?`<a class="btn" href="${pub("/"+k.slug+"/")}">View</a>`:`<a class="btn primary" href="${pub("/?claim="+k.slug+"#start")}">Set up page</a>`}
-   ${k.slug==="fpv"?`<a class="btn" href="/edit/fpv/">Edit text</a>`:""}<button class="btn" onclick="openClub('${k.slug}')">Who can edit</button></div></div></div>`;
+  <div class="acts">${has(k)?`<a class="btn" href="${pub("/"+k.slug+"/")}">View</a>`:`<button class="btn primary" onclick="openAdd('${k.slug}')">Set up page</button>`}
+   ${k.slug==="fpv"?`<a class="btn" href="/edit/fpv/">Edit text</a>`:""}<button class="btn" onclick="openClub('${k.slug}')">Manage</button></div></div></div>`;
+function go(v){VIEW=v;openSlug="";dash();scrollTo(0,0)}
+function openAdd(slug,kind){ADD={slug:slug||"",kind:KIND[kind]?kind:"google"};go("add")}
 function dash(){
   $("#who").innerHTML=`<span>${esc(ME.email)}</span><button class="btn sm" onclick="signOut()">Sign out</button>`;
-  const mine=ME.clubs.map(s=>CLUBS.find(c=>c.slug===s)).filter(Boolean), sited=CLUBS.filter(k=>k.url&&!ME.clubs.includes(k.slug));
-  const add=`<a class="site add" href="${pub("/#start")}"><span>+</span>Add a site</a>`;
+  if(VIEW==="admin"&&ME.admin)return adminView();
+  if(VIEW==="add")return addView();
+  const mine=ME.clubs.map(s=>CLUBS.find(c=>c.slug===s)).filter(Boolean);
+  // The whole site is its own tile, like a club. Only admins have it.
+  const hq=ME.admin?`<button class="site hq" onclick="go('admin')"><div class="shot"><span class="seal">B</span></div>
+    <div class="in"><b>brophyprep.club</b><small>The whole site</small><div class="acts"><span class="btn primary">Open admin</span><span class="count" id="hqn" hidden></span></div></div></button>`:"";
   $("#main").innerHTML=`<div class="hd"><div><div class="eyebrow">${ROLE[ME.role]}</div><h1>${esc(ME.name)}'s sites</h1></div></div>
-   <div class="sect">Your clubs</div><div class="sites">${mine.map(card).join("")}${add}</div>`
-   +(ME.admin?`<div class="sect">Every club site</div><div class="sites">${sited.map(card).join("")}</div>
-     <div class="sect">Any other club</div><select aria-label="Pick a club" onchange="this.value&&openClub(this.value)"><option value="">Pick a club to manage…</option>${CLUBS.filter(k=>!k.url&&!ME.clubs.includes(k.slug)).map(k=>`<option value="${k.slug}">${esc(k.name)}</option>`).join("")}</select>`:"")
-   +`<div id="clubbox"></div>`
-   +(ME.admin?`<div class="sect">Admin</div><div class="panel" id="adminbox"><div class="row"><div class="t"><small>Loading…</small></div></div></div>`:"");
-  if(ME.admin)renderAdmin();
+   <div class="sect">Your sites</div><div class="sites">${hq}${mine.map(card).join("")}<button class="site add" onclick="openAdd()"><span>+</span>Add a site</button></div>
+   <div id="clubbox"></div><div id="minebox"></div>`;
+  loadMine();
+  if(ME.admin)call("/api/admin").then(d=>{const n=(d.requests||[]).length+(d.aliases||[]).filter(a=>a.status==="pending").length+(d.pending||[]).length,el=$("#hqn");if(el&&n){el.hidden=false;el.textContent=n+" waiting"}});
+}
+async function loadMine(){
+  const d=await call("/api/request"),box=$("#minebox");if(!box||!(d.requests||[]).length)return;
+  const say={pending:"Waiting for an admin",approved:"Approved",denied:"Turned down"};
+  box.innerHTML=`<div class="sect">Your requests</div><div class="panel">${d.requests.map(r=>`<div class="row"><div class="t"><b>${esc(nm(r.slug))}</b><small>${KIND[r.kind]} · asked ${when(r.at)}</small></div><span class="tag ${r.status}">${say[r.status]}</span></div>`).join("")}</div>`;
+}
+const nm=s=>(CLUBS.find(c=>c.slug===s)||{name:s}).name;
+
+/* ---- asking for a club's page ---- */
+function addView(){
+  const pick=CLUBS.filter(k=>!has(k)).sort((a,b)=>(ME.clubs.includes(b.slug)-ME.clubs.includes(a.slug))||a.name.localeCompare(b.name));
+  $("#main").innerHTML=`<div class="hd"><div><div class="eyebrow">New page</div><h1>Add a site</h1></div><button class="btn" onclick="go('home')">← Your sites</button></div>
+  <form class="field askform" id="ask">
+    <label>Which club?<select name="slug" required><option value="">Pick your club…</option>${pick.map(k=>`<option value="${k.slug}"${k.slug===ADD.slug?" selected":""}>${esc(k.name)}</option>`).join("")}</select></label>
+    <div class="addr" id="addr"></div>
+    <div><div class="lab">How will you build it?</div><div class="opts" id="kind">
+      ${Object.entries({google:"A|Google Site",ai:"B|AI builds it",own:"C|My own"}).map(([v,l])=>`<label><input type="radio" name="kind" value="${v}"${v===ADD.kind?" checked":""}>${l.split("|")[0]}<small>${l.split("|")[1]}</small></label>`).join("")}</div></div>
+    <label id="lurl">Link to the site <span class="opt">(must be public; Claude reads it before an admin approves)</span><input type="url" name="url" placeholder="https://sites.google.com/view/yourclub"></label>
+    <div id="lrepo" hidden><label>Your GitHub repo <span class="opt">(leave blank and we'll offer you one)</span><input type="text" name="repo" placeholder="github.com/you/your-club-site"></label>
+      <label style="margin-top:16px">GitHub usernames that need full access <span class="opt">(separated by commas)</span><input type="text" name="github" placeholder="octocat, username2"></label></div>
+    <label>Teacher moderator's email <span class="opt">(optional; they can manage the page too)</span><input type="email" name="mod" placeholder="name@brophyprep.org"></label>
+    <label>Anything an admin should know <span class="opt">(optional)</span><input type="text" name="note" maxlength="300"></label>
+    <button class="btn primary big">Send for approval</button>
+    <small style="color:var(--soft)">A site admin approves every page. Nobody is emailed: check back here under "Your requests".</small>
+  </form>`;
+  const f=$("#ask"),sync=()=>{const k=f.kind.value;$("#lurl").hidden=k==="ai";$("#lrepo").hidden=k==="google";$("#addr").innerHTML=f.slug.value?`brophyprep.club/<b>${f.slug.value}</b>`:""};
+  f.onchange=sync;sync();
+  f.onsubmit=async e=>{e.preventDefault();const k=f.kind.value;
+    const r=await call("/api/request",{slug:f.slug.value,kind:k,url:k==="ai"?"":f.url.value.trim(),repo:f.repo.value,wantsRepo:k!=="google"&&!f.repo.value.trim(),github:f.github.value,mod:f.mod.value,note:f.note.value});
+    if(r.requests){toast("Sent. A site admin will look at it.");go("home")}};
+}
+
+/* ---- the whole site: only admins ---- */
+function adminView(){
+  const sited=CLUBS.filter(has);
+  $("#main").innerHTML=`<div class="hd"><div><div class="eyebrow">brophyprep.club</div><h1>Site admin</h1></div><button class="btn" onclick="go('home')">← Your sites</button></div>
+   <div class="sect">Waiting for you</div><div class="panel" id="queue"><div class="row"><div class="t"><small>Loading…</small></div></div></div>
+   <div class="sect">Every club site</div><div class="sites">${sited.map(card).join("")}</div>
+   <div class="sect">Any other club</div><select aria-label="Pick a club" onchange="this.value&&openClub(this.value)"><option value="">Pick a club to manage…</option>${CLUBS.filter(k=>!has(k)).map(k=>`<option value="${k.slug}">${esc(k.name)}</option>`).join("")}</select>
+   <div id="clubbox"></div>
+   <div class="sect">People and review</div><div class="panel" id="adminbox"><div class="row"><div class="t"><small>Loading…</small></div></div></div>`;
+  renderAdmin();
+}
+function renderQueue(d){
+  const box=$("#queue");if(!box)return;
+  Object.keys(d.added||{}).forEach(s=>LIVE.add(s));
+  const ask=d.aliases.filter(a=>a.status==="pending"),given=d.aliases.filter(a=>a.status==="approved");
+  const rq=d.requests.map(r=>`<div class="row"><div class="t"><b>${esc(nm(r.slug))} wants a page</b>
+     <small>${KIND[r.kind]} · from ${esc(r.name)} <span class="mono">${esc(r.by)}</span> · ${when(r.at)}${r.mod?` · moderator <span class="mono">${esc(r.mod)}</span>`:""}</small>
+     ${r.url?`<small><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a></small>`:""}${r.repo?`<small>Repo: ${esc(r.repo)}</small>`:r.wantsRepo?`<small>Wants a repo made for them${r.github?" · GitHub: "+esc(r.github):""}</small>`:""}${r.note?`<small>“${esc(r.note)}”</small>`:""}
+     ${r.url?(r.ai?`<small class="ai ${r.ai.verdict}">Claude: ${r.ai.verdict==="ok"?"looks fine":"take a look"}. ${esc(r.ai.summary)}${r.ai.notes.map(n=>"<br>· "+esc(n)).join("")}</small>`:`<small class="ai">Claude hasn't read this site (no key saved, or the site couldn't be opened).</small>`):`<small class="ai">No site yet. Approving gives them control of the page; the site itself still has to be built.</small>`}</div>
+     <button class="btn sm primary" data-rq="${r.id}" data-a="approve">Approve</button><button class="btn sm" data-rq="${r.id}" data-a="deny">Turn down</button></div>`).join("");
+  const al=ask.map(a=>`<div class="row"><div class="t"><b>${esc(nm(a.slug))} wants brophyprep.club/${esc(a.name)}</b><small class="ai look">Claude wasn't sure: ${esc(a.note||"")}</small><small>asked by <span class="mono">${esc(a.by)}</span> · ${when(a.at)}</small></div>
+     <button class="btn sm primary" data-al="${esc(a.name)}" data-a="approve">Approve</button><button class="btn sm" data-al="${esc(a.name)}" data-a="deny">Turn down</button></div>`).join("");
+  box.innerHTML=(rq+al||`<div class="row"><div class="t"><small>Nothing is waiting.</small></div></div>`)
+   +(given.length?`<div class="row"><div class="t"><b>Extra addresses in use</b><div class="people">${given.map(a=>`<span class="person">/${esc(a.name)} → ${esc(nm(a.slug))}<button aria-label="Remove ${esc(a.name)}" data-al="${esc(a.name)}" data-a="remove">×</button></span>`).join("")}</div></div></div>`:"");
+  box.querySelectorAll("[data-rq]").forEach(b=>b.onclick=async()=>{const r=await call("/api/admin/request",{id:b.dataset.rq,action:b.dataset.a});if(r.sites){renderAdmin(r);if(b.dataset.a==="approve")toast("Approved.")}});
+  box.querySelectorAll("[data-al]").forEach(b=>b.onclick=async()=>{const r=await call("/api/admin/alias",{alias:b.dataset.al,action:b.dataset.a});if(r.sites)renderAdmin(r)});
 }
 /* ---- signed-in screens: your clubs, who can edit, and the admin tools ---- */
 const ROLE={owner:"Site owner",admin:"Site admin",teacher:"Teacher",student:"Student",guest:"Guest account"};
@@ -93,7 +158,18 @@ function drawClub(box,d){
   box.innerHTML=`<div class="lab">${esc(k.name)}: who can edit</div>
    <div class="people"><span class="person">${d.listed} from the school's club list</span>${d.editors.map(e=>`<span class="person${/@(brophybroncos|brophyprep)\.org$/.test(e)?"":" out"}">${esc(e)}<button aria-label="Remove ${esc(e)}" data-e="${esc(e)}">×</button></span>`).join("")}</div>
    <form class="add"><input name="e" type="email" required placeholder="classmate@brophybroncos.org" aria-label="Email to add"><button class="btn sm">Add</button></form>`;
-  box.querySelectorAll(".person button").forEach(b=>b.onclick=async()=>drawClub(box,await call("/api/club/editors",{slug:d.slug,email:b.dataset.e,action:"remove"})));
+  box.querySelectorAll(".person button[data-e]").forEach(b=>b.onclick=async()=>drawClub(box,await call("/api/club/editors",{slug:d.slug,email:b.dataset.e,action:"remove"})));
+  const SAY={approved:"live",pending:"waiting for an admin",denied:"turned down"};
+  box.insertAdjacentHTML("beforeend",`<div class="lab" style="margin-top:22px">Extra addresses</div>
+   <small class="hint">Short addresses that also open this club's page, like brophyprep.club/drones. Claude checks that each one fits your club and doesn't belong to another club. Up to 3.</small>
+   <div class="people">${(d.aliases||[]).map(a=>`<span class="person al ${a.status}" title="${esc(a.note)}">brophyprep.club/${esc(a.name)} · ${SAY[a.status]}<button aria-label="Remove ${esc(a.name)}" data-al="${esc(a.name)}">×</button></span>`).join("")||`<span class="person">None yet</span>`}</div>
+   ${(d.aliases||[]).filter(a=>a.status!=="approved"&&a.note).map(a=>`<small class="hint">/${esc(a.name)}: ${esc(a.note)}</small>`).join("")}
+   <form class="add alias"><input name="a" required maxlength="30" placeholder="drones" aria-label="Extra address"><button class="btn sm">Ask for it</button></form>
+   ${d.site?"":`<small class="hint">This club has no page yet, so an extra address opens its card on the home page for now.</small>`}`);
+  box.querySelectorAll("[data-al]").forEach(b=>b.onclick=async()=>{const r=await call("/api/club/alias",{slug:d.slug,alias:b.dataset.al,action:"remove"});if(r.slug)drawClub(box,r)});
+  box.querySelector("form.alias").onsubmit=async ev=>{ev.preventDefault();const btn=ev.target.querySelector("button");btn.disabled=true;btn.textContent="Checking…";
+    const r=await call("/api/club/alias",{slug:d.slug,alias:ev.target.a.value,action:"add"});btn.disabled=false;btn.textContent="Ask for it";
+    if(r.slug){const mineA=r.aliases.find(a=>a.name===ev.target.a.value.trim().toLowerCase().replace(/[\s_]+/g,"-"));toast(mineA&&mineA.status==="approved"?"Approved. That address works now.":"Sent to an admin to decide.");drawClub(box,r);if(VIEW==="admin")renderAdmin()}};
   box.querySelector("form").onsubmit=async ev=>{ev.preventDefault();const email=ev.target.e.value.trim().toLowerCase();
     let r=await call("/api/club/editors",{slug:d.slug,email,action:"add"});
     if(r.needConfirm){if(!confirm(email+" isn't a Brophy email.\n\nOnly add it if you know this person and you're sure their account is secure. They will be able to edit this club's page.\n\nAdd anyway?"))return;
@@ -123,11 +199,13 @@ async function renderAdmin(d){
   if(d.owner){$("#admadd").onsubmit=async ev=>{ev.preventDefault();act("/api/admin/admins",{email:ev.target.e.value.trim().toLowerCase(),action:"add"})()};
     $("#keyadd").onsubmit=async ev=>{ev.preventDefault();const r=await call("/api/admin/key",{key:ev.target.k.value.trim()});if(r.sites){toast("Key saved.");renderAdmin(r)}}}
 }
+{const base=renderAdmin;renderAdmin=async d=>{d=d||await call("/api/admin");if(!d.sites)return;renderQueue(d);return base(d)}}
 (async()=>{
   try{CFG=await (await fetch("/api/config")).json()}catch{$("#main").innerHTML='<div class="gate"><h1>Not running</h1><p>The dashboard only works on the live site.</p></div>';return}
   $("#home").href=CFG.main+"/";
   const m=await (await fetch("/api/me")).json().catch(()=>({}));
-  if(m.user){ME=m.user;dash()}else gate();
+  LIVE=new Set(CFG.live||[]);
+  if(m.user){ME=m.user;const q=new URLSearchParams(location.search);if(q.has("add")){history.replaceState(0,"","/manage/");openAdd(CLUBS.some(k=>k.slug===q.get("add"))?q.get("add"):"",q.get("kind"))}else dash()}else gate();
 })();
 </script>
 </body>

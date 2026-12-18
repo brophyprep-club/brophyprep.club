@@ -39,3 +39,19 @@ header{background:color-mix(in srgb,var(--bg) 82%,transparent)}
 .who{font:500 12px var(--mono);color:var(--soft);display:flex;align-items:center;gap:12px;margin-left:auto}
 .field textarea{color:var(--ink)}
 @media (max-width:760px){.who span{display:none}}
+button.site{font:inherit;color:inherit;text-align:left;border:0;padding:0;cursor:pointer}
+button.site.add{font:inherit;text-align:center}
+.site.hq .shot{display:grid;place-items:center;background:
+  linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/22px 100%,#0e0e10;filter:none}
+.site.hq .seal{width:56px;height:56px;font-size:40px}
+.site.hq{box-shadow:inset 0 2px 0 var(--red)}
+.site.hq:hover .btn.primary{filter:brightness(1.1)}
+.count{font:500 11px var(--mono);color:var(--wait);align-self:center;margin-left:4px}
+.tag{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
+.tag.approved{color:var(--ok)}.tag.pending{color:var(--wait)}.tag.denied{color:var(--red)}
+.ai{display:block;margin-top:6px;padding-left:10px;border-left:2px solid var(--line);color:var(--soft)}
+.ai.ok{border-color:var(--ok)}.ai.look{border-color:var(--wait)}
+.hint{display:block;color:var(--soft);font-size:13px;margin:6px 0 10px;max-width:640px}
+.person.al.pending{border-color:var(--wait)}.person.al.denied{opacity:.6;text-decoration:line-through}
+.askform{max-width:640px;display:grid;gap:18px}
+#queue .row{align-items:flex-start;flex-wrap:wrap}#queue .row .t{flex:1 1 320px}#queue .row .t small{display:block}
