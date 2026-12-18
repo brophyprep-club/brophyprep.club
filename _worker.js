@@ -50,7 +50,7 @@ export default {
       if (hit?.redirect) return Response.redirect(mainURL + hit.redirect, 302);
       if (hit?.site) {
         if (ctx && (req.headers.get("accept") || "").includes("text/html")) ctx.waitUntil(autoReview(env, url, hit.club, hit.site).catch(() => {}));
-        return await mirror(req, url, slug, hit.site);
+        return await mirror(req, url, slug, hit.site, (await peekState(env)).fresh?.[hit.club]);
       }
       const back = await strayLink(req, env, url);
       if (back) return Response.redirect(back, 302);
@@ -134,7 +134,7 @@ async function hmac(key, text) {
 //                        sites:{slug:{url}}, aliases:{name:{slug,status,note,by,at}}, requests:{id:{...}},
 //                        github:{email:{id,login,at}}, grants:{email:{slug:{status,ours,at}}}, repos:{slug:{url}}, cleanup:[] }
 //   "secret:anthropic" the Claude API key (never sent back to a browser)
-const blank = () => ({ admins: [], access: {}, editors: {}, reviews: {}, sites: {}, aliases: {}, requests: {}, github: {}, grants: {}, repos: {}, cleanup: [] });
+const blank = () => ({ admins: [], access: {}, editors: {}, reviews: {}, sites: {}, aliases: {}, requests: {}, github: {}, grants: {}, repos: {}, cleanup: [], fresh: {} });
 const saved = () => { peeked.at = 0; };   // forget the router's copy after a change
 async function loadState(env) { return env.BP ? { ...blank(), ...((await env.BP.get("state", "json")) || {}) } : blank(); }
 const saveState = async (env, st) => { await env.BP.put("state", JSON.stringify(st)); saved(); };
@@ -246,11 +246,29 @@ async function api(req, env, url) {
     return json({ requests: myRequests(await loadState(env), me) });
   }
 
-  if (path === "/api/club" || path === "/api/club/editors" || path === "/api/club/alias" || path === "/api/club/workspace") {
+  if (path === "/api/club" || path === "/api/club/editors" || path === "/api/club/alias" || path === "/api/club/workspace" || path === "/api/club/refresh") {
     const slug = String(post ? body.slug : url.searchParams.get("slug") || "");
     if (!listed[slug]) return json({ error: "No such club." }, 404);
     if (!me.admin && !me.clubs.includes(slug)) return json({ error: "You don't run this club." }, 403);
     if (path === "/api/club/workspace") return json(await workspace(env, url, st, me, slug));
+    if (path === "/api/club/refresh") {                             // "Check for updates": show the newest version now, and re-read it
+      if (!post) return json({ error: "Not found" }, 404);
+      const no = needKV(); if (no) return no;
+      const site = (await asset(env, url, "/mirror.json"))[slug] || st.sites[slug];
+      if (!site || site.mode === "redirect") return json({ error: "This club has no page here to check yet." }, 404);
+      const last = (st.fresh || {})[slug] || 0;
+      if (Date.now() - last < 30e3) return json({ ok: true, at: last, again: true });
+      const at = Date.now();
+      let home; try { home = await fetch(site.url + (site.url.includes("?") ? "&" : "?") + "_bp=" + at, { headers: { "user-agent": "Mozilla/5.0 (brophyprep.club check)" }, redirect: "follow" }); } catch { home = null; }
+      if (!home || !home.ok) return json({ error: "Could not open your site where it is built. Check that it is published, then try again." }, 502);
+      const s1 = await loadState(env); s1.fresh = s1.fresh || {}; s1.fresh[slug] = at; await saveState(env, s1); peeked = { at: 0, st: null };
+      let review = null;
+      if (Date.now() - (s1.reviews[slug]?.at || 0) > 600e3) {
+        const r = await reviewSite(env, url, slug, site).catch(() => ({}));
+        if (r.review) { const s2 = await loadState(env); s2.reviews[slug] = r.review; await saveState(env, s2); review = r.review.verdict; }
+      }
+      return json({ ok: true, at, changed: home.headers.get("last-modified") || null, review });
+    }
     const list = (st.editors[slug] = st.editors[slug] || []);
     if (post && path === "/api/club/editors") {
       const no = needKV(); if (no) return no;
@@ -864,7 +882,7 @@ a.style.cssText="padding:5px 11px;border-radius:999px;text-decoration:none;color
 document.body.prepend(b)})()</script>`;
 const GHOST = "sites.google.com", GPIC = "~/sitesv-images-rt/", GFULL = "https://sites.google.com/sitesv-images-rt/";
 
-async function mirror(req, url, slug, site) {
+async function mirror(req, url, slug, site, freshAt) {
   if (site.mode === "redirect") return Response.redirect(site.url, 302);
   if (req.method !== "GET" && req.method !== "HEAD") return new Response("This copy is read-only.", { status: 405 });
   const home = "/" + slug + "/";
@@ -874,15 +892,19 @@ async function mirror(req, url, slug, site) {
   // Google only lets its own pages show a Google Sites picture, so those come through here too.
   const up = rest.startsWith(GPIC) && base.host === GHOST ? new URL("/" + rest.slice(2) + url.search, base.origin) : new URL(rest + url.search, base);
   if (!up.href.startsWith(base.href) && !up.pathname.startsWith("/" + GPIC.slice(2))) return new Response("Not found", { status: 404 });
+  // For a few minutes after a leader clicks "Check for updates", skip every saved copy of this club's pages.
+  const live = Date.now() - (freshAt || 0) < 330e3 && !rest.startsWith(GPIC);
+  if (live) up.searchParams.set("_bp", String(freshAt));
   const r = await fetch(up.href, {
     method: req.method, redirect: "follow",
     headers: { "user-agent": req.headers.get("user-agent") || "Mozilla/5.0", accept: req.headers.get("accept") || "*/*", "accept-language": req.headers.get("accept-language") || "en-US" },
     cf: { cacheTtl: 300, cacheEverything: true },
   });
   const final = new URL(r.url || up.href);
+  final.searchParams.delete("_bp");
   if (final.host !== base.host) return new Response("This club's site is not public right now.", { status: 502 });
   const type = r.headers.get("content-type") || "";
-  const headers = new Headers({ "content-type": type, "cache-control": "public, max-age=300" });
+  const headers = new Headers({ "content-type": type, "cache-control": live ? "no-cache" : "public, max-age=300" });
   if (!type.includes("text/html")) return new Response(r.body, { status: r.status, headers });
 
   // Point every link at the clean address instead of the original one.

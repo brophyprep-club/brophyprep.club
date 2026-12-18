@@ -90,7 +90,16 @@ function mcard(k){
     mid=`<div class="mc-repo none">${w.kind==="google"?"Built in Google Sites":"Hosted outside GitHub"}</div><div class="mc-acc"><span class="st">${w.kind==="google"?"Editing happens in Google Sites, not here":"Edit it where it was built"}</span></div>`;
     acts=`<button class="btn primary" onclick="openAI('${s}')">Write with AI</button><button class="btn" onclick="copyPrompt('${s}')">Copy AI prompt</button>${w.kind==="google"?`<a class="btn" href="https://sites.google.com/" target="_blank" rel="noopener noreferrer">Open Google Sites</a>`:""}`;
   }
-  return `<article class="mc site" data-s="${s}" style="--b:${CAT[k.cat]}">${head}${mid}<div class="mc-acts">${acts}${s==="fpv"?`<a class="btn" href="/edit/fpv/">Edit text</a>`:""}<button class="btn" onclick="openClub('${s}')">People &amp; addresses</button></div></article>`;
+  return `<article class="mc site" data-s="${s}" style="--b:${CAT[k.cat]}">${head}${mid}<div class="mc-acts">${acts}${s==="fpv"?`<a class="btn" href="/edit/fpv/">Edit text</a>`:""}${w.kind!=="none"?`<button class="btn" onclick="checkNow('${s}',this)">Check for updates</button>`:""}<button class="btn" onclick="openClub('${s}')">People &amp; addresses</button></div></article>`;
+}
+async function checkNow(s,btn){
+  const was=btn.textContent;btn.disabled=true;btn.textContent="Checking…";
+  try{const r=await fetch("/api/club/refresh",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({slug:s})}),j=await r.json().catch(()=>({}));
+    if(!r.ok)toast(j.error||"Couldn't check right now.");
+    else if(j.again)toast("Already checked a moment ago. Your newest version is showing.");
+    else toast("Checked. brophyprep.club/"+s+" now shows your newest version."+(j.review&&j.review!=="ok"?" A brophyprep.club admin may take a look at it.":""));
+  }catch(e){toast("Couldn't reach brophyprep.club. Try again.")}
+  btn.disabled=false;btn.textContent=was;
 }
 function ghCard(){
   const box=$("#ghcard");if(!box)return;const l=GH.link;

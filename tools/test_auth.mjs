@@ -178,6 +178,15 @@ check("approved: the club's page is live", (await page(PUB + "/chess/")).status,
 check("approved: the home page is told", (await (await hit(PUB + "/api/config")).json()).live.join(), "chess");
 check("approved: Claude's review is on file", ad.j.reviews.chess?.verdict, "ok");
 check("approved: the asker can manage the club", (await kidA("/api/club?slug=chess")).j.site, "https://sites.google.com/view/chessclub/");
+console.log("-- check for updates");
+r = await kidA("/api/club/refresh", { slug: "chess" });
+check("a leader can check their page for updates", r.status === 200 && r.j.ok === true && r.j.at > 0);
+check("a second click right away doesn't check again", (await kidA("/api/club/refresh", { slug: "chess" })).j.again, true);
+{ const pg = await worker.fetch(new Request(PUB + "/chess/", { headers: { accept: "text/html" } }), env, { waitUntil() {} });
+  check("after a check the page is served fresh", pg.status + ":" + pg.headers.get("cache-control"), "200:no-cache");
+  check("and the check leaves no trace in the page", (await pg.text()).includes("_bp"), false); }
+check("someone who doesn't run the club can't check it", (await as((await login(stu("other28@brophybroncos.org"))).cookie)("/api/club/refresh", { slug: "chess" })).status, 403);
+check("a club with no page has nothing to check", (await owner("/api/club/refresh", { slug: "advocacy" })).status, 404);
 
 console.log("-- recorded leaders go straight through, with a repo");
 const spare = JSON.parse(readFileSync(new URL("../clubs.json", import.meta.url))).map((c) => c.slug).filter((s) => !["chess", "ai-innovation-council", "fpv", "rc"].includes(s) && !JSON.parse(readFileSync(new URL("../mirror.json", import.meta.url)))[s]);
