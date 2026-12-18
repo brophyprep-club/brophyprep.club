@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Manage · brophyprep.club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/dark.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="mark" id="home" href="/"><span class="seal">B</span>brophyprep<b>.club</b></a>
+  <span class="mono" style="color:var(--soft)">/ manage</span>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main class="wrap" id="main" style="padding-bottom:120px"></main>
+<div class="toast" id="toast"></div>
+
+<script src="/clubs.js"></script>
+<script>
+const CAT={"STEM & build":"#2a72a0","Service & justice":"#2d7045","Culture & faith":"#6450ab","Arts & media":"#b9348a","Business & civics":"#98701c","Sports & outdoors":"#b0532a","Games & hobbies":"#4a6a7a"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mono=n=>{const w=n.replace(/\([^)]*\)/g,"").replace(/\b(Brophy|The|Club|of|and|for|de)\b/g,"").match(/[A-Za-z0-9]+/g)||["?"];return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),3200)}
+let CFG={account:"",main:""}, ME=null;
+const pub=p=>CFG.main+p;
+
+/* ---- signed out: the sign-in gate ---- */
+function gate(){
+  $("#who").innerHTML=""; 
+  $("#main").innerHTML=`<div class="gate"><span class="seal" style="width:44px;height:44px;font-size:32px">B</span><h1>Sign in</h1><p>Use your Brophy Google account.</p>
+    <div id="gbtn"></div><div class="err" id="signerr"></div>
+    <div class="privacy"><b>What this site gets from Google</b>Only your name and email address, to make sure nobody can pretend to be you. It never sees your password, and it can't read your Gmail, Drive, Classroom or anything else.<br><br>Not a Brophy account? You can still sign in. An admin approves outside accounts first.<br><br><a id="pp">Privacy</a> · <a id="tt">Terms</a></div></div>`;
+  $("#pp").href=pub("/privacy/");$("#tt").href=pub("/terms/");
+  if(!CFG.clientId){$("#signerr").textContent="Sign-in isn't switched on yet.";return}
+  const go=()=>{google.accounts.id.initialize({client_id:CFG.clientId,callback:onCred,ux_mode:"popup"});
+    google.accounts.id.renderButton($("#gbtn"),{theme:"filled_black",size:"large",shape:"rectangular",text:"signin_with",width:260})};
+  if(window.google&&google.accounts)return go();
+  const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=go;s.onerror=()=>$("#signerr").textContent="Could not reach Google.";document.head.append(s);
+}
+async function onCred(resp){
+  const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({credential:resp.credential})});
+  const j=await r.json().catch(()=>({error:"Something went wrong."}));
+  if(!(r.ok&&j.user)){$("#signerr").textContent=j.error||"Something went wrong.";return}
+  // A club site can send people here with ?back=/itsaddress/ and get them back after sign-in.
+  const back=new URLSearchParams(location.search).get("back");
+  if(back&&/^\/[a-z0-9-]+\/[^\s]*$/i.test(back)&&!back.startsWith("//")){location.href=pub(back);return}
+  ME=j.user;dash();
+}
+async function signOut(){await fetch("/api/logout",{method:"POST"});if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();ME=null;gate();toast("Signed out.")}
+
+/* ---- signed in: the dashboard ---- */
+const card=k=>`<div class="site" data-s="${k.slug}" style="--b:${CAT[k.cat]}">
+  <div class="shot${k.img?"":" none"}"${k.img?` style="background-image:url(/${k.img})"`:""}>${k.img?"":mono(k.name)}</div>
+  <div class="in"><b>${esc(k.name)}</b><small>brophyprep.club/${k.slug}</small>
+  <div class="acts">${k.url?`<a class="btn" href="${pub("/"+k.slug+"/")}">View</a>`:`<a class="btn primary" href="${pub("/?claim="+k.slug+"#start")}">Set up page</a>`}
+   ${k.slug==="fpv"?`<a class="btn" href="/edit/fpv/">Edit text</a>`:""}<button class="btn" onclick="openClub('${k.slug}')">Who can edit</button></div></div></div>`;
+function dash(){
+  $("#who").innerHTML=`<span>${esc(ME.email)}</span><button class="btn sm" onclick="signOut()">Sign out</button>`;
+  const mine=ME.clubs.map(s=>CLUBS.find(c=>c.slug===s)).filter(Boolean), sited=CLUBS.filter(k=>k.url&&!ME.clubs.includes(k.slug));
+  const add=`<a class="site add" href="${pub("/#start")}"><span>+</span>Add a site</a>`;
+  $("#main").innerHTML=`<div class="hd"><div><div class="eyebrow">${ROLE[ME.role]}</div><h1>${esc(ME.name)}'s sites</h1></div></div>
+   <div class="sect">Your clubs</div><div class="sites">${mine.map(card).join("")}${add}</div>`
+   +(ME.admin?`<div class="sect">Every club site</div><div class="sites">${sited.map(card).join("")}</div>
+     <div class="sect">Any other club</div><select aria-label="Pick a club" onchange="this.value&&openClub(this.value)"><option value="">Pick a club to manage…</option>${CLUBS.filter(k=>!k.url&&!ME.clubs.includes(k.slug)).map(k=>`<option value="${k.slug}">${esc(k.name)}</option>`).join("")}</select>`:"")
+   +`<div id="clubbox"></div>`
+   +(ME.admin?`<div class="sect">Admin</div><div class="panel" id="adminbox"><div class="row"><div class="t"><small>Loading…</small></div></div></div>`:"");
+  if(ME.admin)renderAdmin();
+}
+/* ---- signed-in screens: your clubs, who can edit, and the admin tools ---- */
+const ROLE={owner:"Site owner",admin:"Site admin",teacher:"Teacher",student:"Student",guest:"Guest account"};
+const when=t=>t?new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
+async function call(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>({}));j._status=r.status;if(!r.ok&&r.status!==409)toast(j.error||"Something went wrong.");return j;
+}
+let openSlug="";
+async function openClub(slug){
+  const box=$("#clubbox"); document.querySelectorAll(".site.on").forEach(e=>e.classList.remove("on"));
+  if(openSlug===slug){openSlug="";box.innerHTML="";return}
+  openSlug=slug; document.querySelectorAll(`.site[data-s="${slug}"]`).forEach(e=>e.classList.add("on"));
+  box.innerHTML="<div></div>"; drawClub(box.firstChild,await call("/api/club?slug="+slug)); box.scrollIntoView({block:"nearest"});
+}
+function drawClub(box,d){
+  if(!d.slug){box.innerHTML="";return}
+  const k=CLUBS.find(c=>c.slug===d.slug);
+  box.innerHTML=`<div class="lab">${esc(k.name)}: who can edit</div>
+   <div class="people"><span class="person">${d.listed} from the school's club list</span>${d.editors.map(e=>`<span class="person${/@(brophybroncos|brophyprep)\.org$/.test(e)?"":" out"}">${esc(e)}<button aria-label="Remove ${esc(e)}" data-e="${esc(e)}">×</button></span>`).join("")}</div>
+   <form class="add"><input name="e" type="email" required placeholder="classmate@brophybroncos.org" aria-label="Email to add"><button class="btn sm">Add</button></form>`;
+  box.querySelectorAll(".person button").forEach(b=>b.onclick=async()=>drawClub(box,await call("/api/club/editors",{slug:d.slug,email:b.dataset.e,action:"remove"})));
+  box.querySelector("form").onsubmit=async ev=>{ev.preventDefault();const email=ev.target.e.value.trim().toLowerCase();
+    let r=await call("/api/club/editors",{slug:d.slug,email,action:"add"});
+    if(r.needConfirm){if(!confirm(email+" isn't a Brophy email.\n\nOnly add it if you know this person and you're sure their account is secure. They will be able to edit this club's page.\n\nAdd anyway?"))return;
+      r=await call("/api/club/editors",{slug:d.slug,email,action:"add",confirmOutside:true})}
+    if(r.slug)drawClub(box,r)};
+}
+async function renderAdmin(d){
+  d=d||await call("/api/admin"); const box=$("#adminbox"); if(!box||!d.sites)return;
+  const act=(path,body)=>async()=>{const r=await call(path,body);if(r.sites)renderAdmin(r)};
+  const nm=s=>(CLUBS.find(c=>c.slug===s)||{name:s}).name;
+  box.innerHTML=(d.storage?"":`<div class="row"><div class="t"><b>Saving isn't switched on yet.</b><small>The site's storage hasn't been attached, so changes here can't be kept.</small></div></div>`)
+  +`<div class="row"><div class="t"><b>Outside accounts waiting</b><small>People who signed in without a Brophy email. They can't do anything until you approve them.</small>
+     <div class="list">${d.pending.map(a=>`<div><span>${esc(a.name||"")} <span class="mono">${esc(a.email)}</span> · ${when(a.at)}</span><button class="btn sm primary" data-a="approve" data-e="${esc(a.email)}">Approve</button><button class="btn sm" data-a="deny" data-e="${esc(a.email)}">Turn down</button></div>`).join("")||`<div class="none">Nobody is waiting.</div>`}
+     ${d.outside.map(a=>`<div><span><span class="mono">${esc(a.email)}</span> · ${a.status==="approved"?"approved":"turned down"}</span><button class="btn sm" data-a="remove" data-e="${esc(a.email)}">Remove</button></div>`).join("")}</div></div></div>`
+  +`<div class="row"><div class="t"><b>Site admins</b><small>Admins can approve accounts and manage every club. ${d.owner?"Only you, the owner, can add or remove them.":"Only the site owner can change this list."}</small>
+     <div class="people">${d.owners.map(e=>`<span class="person">${esc(e)} · owner</span>`).join("")}${d.admins.map(e=>`<span class="person">${esc(e)}${d.owner?`<button aria-label="Remove ${esc(e)}" data-adm="${esc(e)}">×</button>`:""}</span>`).join("")}</div></div>
+     ${d.owner?`<form class="add" id="admadd"><input name="e" type="email" required placeholder="name@brophyprep.org" aria-label="Admin email to add"><button class="btn sm">Add admin</button></form>`:""}</div>`
+  +`<div class="row"><div class="t"><b>Page review by Claude</b><small>Claude Haiku reads each club site and flags anything an admin should look at. About a fifth of a cent per site.${d.ai.set?` Key saved (${esc(d.ai.hint)}).`:" No key saved yet."}</small>
+     <div class="list">${d.sites.map(s=>{const r=d.reviews[s];return `<div><span><b>${esc(nm(s))}</b> ${r?`<span class="pill ${r.verdict==="ok"?"ok":"wait"}">${r.verdict==="ok"?"Looks fine":"Take a look"}</span> <small>${esc(r.summary)}${r.notes.length?" "+r.notes.map(esc).join(" "):""} · ${r.pages.length} page${r.pages.length>1?"s":""}${r.partial?" (not the whole site)":""} · ${when(r.at)}</small>`:`<small>Not reviewed yet</small>`}</span><button class="btn sm" data-rev="${s}"${d.ai.set?"":" disabled"}>Review</button></div>`}).join("")}</div></div>
+     ${d.owner?`<form class="add" id="keyadd"><input name="k" type="password" autocomplete="off" placeholder="${d.ai.set?"Paste a new key to replace it":"Paste your Claude API key (sk-ant-…)"}" aria-label="Claude API key"><button class="btn sm">Save key</button></form>`:""}
+     <button class="btn sm primary" id="revall"${d.ai.set?"":" disabled"}>Review all sites</button></div>`;
+  box.querySelectorAll("[data-a]").forEach(b=>b.onclick=act("/api/admin/access",{email:b.dataset.e,action:b.dataset.a}));
+  box.querySelectorAll("[data-adm]").forEach(b=>b.onclick=act("/api/admin/admins",{email:b.dataset.adm,action:"remove"}));
+  const review=async(s,btn)=>{btn.disabled=true;btn.textContent="Reading…";return call("/api/admin/review",{slug:s})};
+  box.querySelectorAll("[data-rev]").forEach(b=>b.onclick=async()=>{const r=await review(b.dataset.rev,b);renderAdmin(r.sites?r:undefined)});
+  $("#revall").onclick=async()=>{let last;for(const b of box.querySelectorAll("[data-rev]")){const r=await review(b.dataset.rev,b);if(r.sites)last=r;else break}renderAdmin(last)};
+  if(d.owner){$("#admadd").onsubmit=async ev=>{ev.preventDefault();act("/api/admin/admins",{email:ev.target.e.value.trim().toLowerCase(),action:"add"})()};
+    $("#keyadd").onsubmit=async ev=>{ev.preventDefault();const r=await call("/api/admin/key",{key:ev.target.k.value.trim()});if(r.sites){toast("Key saved.");renderAdmin(r)}}}
+}
+(async()=>{
+  try{CFG=await (await fetch("/api/config")).json()}catch{$("#main").innerHTML='<div class="gate"><h1>Not running</h1><p>The dashboard only works on the live site.</p></div>';return}
+  $("#home").href=CFG.main+"/";
+  const m=await (await fetch("/api/me")).json().catch(()=>({}));
+  if(m.user){ME=m.user;dash()}else gate();
+})();
+</script>
+</body>
+</html>

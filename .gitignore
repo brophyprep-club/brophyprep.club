@@ -1,5 +1,6 @@
 tools/cand/
 SETUP-PROMPT.md
+FOLLOWUP-PROMPT.md
 secrets.json
 .dev.vars
 .wrangler/

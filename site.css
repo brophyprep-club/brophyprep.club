@@ -192,3 +192,23 @@ dd{margin:2px 0 0;font-weight:500}
 .signin p{color:var(--soft);margin:0 0 14px}
 .signin .err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px;max-width:280px}
 #signdlg{width:min(380px,calc(100vw - 28px))}
+.privacy{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:13px;color:var(--soft);text-align:left;line-height:1.5}
+.privacy b{display:block;color:var(--ink);margin-bottom:4px}
+.sub2{flex:1 1 100%}
+.sub2:empty{display:none}
+.sub2 .add{margin-top:10px;max-width:440px}
+.person.out{border-color:color-mix(in srgb,var(--wait) 55%,transparent);color:var(--wait)}
+.list{display:grid;gap:8px;margin-top:10px}
+.list>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.list>div>span{flex:1 1 260px;min-width:0;font-size:14px}
+.list small{display:inline!important}
+.list .none{color:var(--soft);font-size:13.5px}
+.pill.wait{color:var(--wait);border-color:color-mix(in srgb,var(--wait) 40%,transparent)}
+select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;font:14px var(--sans);max-width:260px}
+.btn:disabled{opacity:.45;cursor:default}
+#adminbox{border-top:1px solid var(--line)}
+#adminbox .add{flex:1 1 100%;max-width:520px}
+.navtab{color:var(--red)!important;font-weight:600}
+@media (max-width:760px){header nav{display:flex;margin-left:auto}header nav a:not(.navtab){display:none}header .btn{margin-left:0}}
+#adminbox .row .t{flex:1 1 100%}
+#adminbox .row{align-items:flex-start}
