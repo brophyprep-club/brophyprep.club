@@ -83,9 +83,11 @@ function dash(){
 async function loadMine(){
   const d=await call("/api/request"),box=$("#minebox");if(!box||!(d.requests||[]).length)return;
   const say={pending:"Waiting for an admin",approved:"Approved",denied:"Turned down"};
-  box.innerHTML=`<div class="sect">Your requests</div><div class="panel">${d.requests.map(r=>`<div class="row"><div class="t"><b>${esc(nm(r.slug))}</b><small>${KIND[r.kind]} · asked ${when(r.at)}</small></div><span class="tag ${r.status}">${say[r.status]}</span></div>`).join("")}</div>`;
+  box.innerHTML=`<div class="sect">Your requests</div><div class="panel">${d.requests.map(r=>`<div class="row"><div class="t"><b>${esc(nm(r.slug))}</b><small>${KIND[r.kind]} · asked ${when(r.at)}${r.status==="pending"&&r.why?" · "+esc(r.why):""}</small>${madeLine(r)}</div><span class="tag ${r.status}">${say[r.status]}</span></div>`).join("")}</div>`;
 }
 const nm=s=>(CLUBS.find(c=>c.slug===s)||{name:s}).name;
+const madeLine=r=>!r.made?"":r.made.error?`<small class="ai look">${esc(r.made.error)}</small>`
+  :`<small class="ai ok">Repo: <a href="${esc(r.made.repo)}" target="_blank" rel="noopener noreferrer">${esc(r.made.repo.replace("https://",""))}</a>${r.made.invited.length?" · invited "+r.made.invited.map(esc).join(", ")+" (check GitHub email to accept)":""}${r.made.failed.length?" · couldn't invite "+r.made.failed.map(esc).join(", "):""}. The page appears at brophyprep.club/${r.slug} a few minutes after it is made.</small>`;
 
 /* ---- asking for a club's page ---- */
 function addView(){
@@ -101,14 +103,23 @@ function addView(){
       <label style="margin-top:16px">GitHub usernames that need full access <span class="opt">(separated by commas)</span><input type="text" name="github" placeholder="octocat, username2"></label></div>
     <label>Teacher moderator's email <span class="opt">(optional; they can manage the page too)</span><input type="email" name="mod" placeholder="name@brophyprep.org"></label>
     <label>Anything an admin should know <span class="opt">(optional)</span><input type="text" name="note" maxlength="300"></label>
-    <button class="btn primary big">Send for approval</button>
-    <small style="color:var(--soft)">A site admin approves every page. Nobody is emailed: check back here under "Your requests".</small>
-  </form>`;
+    <button class="btn primary big">Send</button>
+    <small style="color:var(--soft)">If the school's club list has you as a leader or moderator of this club, it is set up right away. Otherwise a site admin approves it. Nobody is emailed: check back here under "Your requests".</small>
+  </form>
+  <dialog id="notedlg"><form id="noteform" class="notebox"><h3>One more thing</h3>
+    <p>It doesn't look like you're recorded as a leader of this club. Write a short note explaining your situation, and a site admin will review it.</p>
+    <textarea id="notetext" required minlength="15" maxlength="300" rows="4" placeholder="For example: I took over as president this semester; Mr. Smith is our moderator."></textarea>
+    <div class="acts"><button class="btn primary">Send to an admin</button><button type="button" class="btn" onclick="notedlg.close()">Cancel</button></div></form></dialog>`;
   const f=$("#ask"),sync=()=>{const k=f.kind.value;$("#lurl").hidden=k==="ai";$("#lrepo").hidden=k==="google";$("#addr").innerHTML=f.slug.value?`brophyprep.club/<b>${f.slug.value}</b>`:""};
   f.onchange=sync;sync();
   f.onsubmit=async e=>{e.preventDefault();const k=f.kind.value;
+    const btn=f.querySelector(".btn.big");btn.disabled=true;btn.textContent="Checking…";
     const r=await call("/api/request",{slug:f.slug.value,kind:k,url:k==="ai"?"":f.url.value.trim(),repo:f.repo.value,wantsRepo:k!=="google"&&!f.repo.value.trim(),github:f.github.value,mod:f.mod.value,note:f.note.value});
-    if(r.requests){toast("Sent. A site admin will look at it.");go("home")}};
+    btn.disabled=false;btn.textContent="Send";
+    if(r.needNote){$("#notedlg").showModal();$("#notetext").value=f.note.value;$("#notetext").focus();return}
+    if(r.requests){const m=await call("/api/me");if(m.user)ME=m.user;const mk=r.requests[0].made;
+      toast(!r.auto?"Sent. A site admin will look at it.":mk&&mk.error?"Approved, but "+mk.error:mk?"Approved. Your repo is ready.":"Approved. Your page is set up.");go("home")}};
+  $("#noteform").onsubmit=e=>{e.preventDefault();f.note.value=$("#notetext").value.trim();$("#notedlg").close();f.requestSubmit()};
 }
 
 /* ---- the whole site: only admins ---- */
@@ -127,15 +138,17 @@ function renderQueue(d){
   Object.keys(d.added||{}).forEach(s=>LIVE.add(s));
   const ask=d.aliases.filter(a=>a.status==="pending"),given=d.aliases.filter(a=>a.status==="approved");
   const rq=d.requests.map(r=>`<div class="row"><div class="t"><b>${esc(nm(r.slug))} wants a page</b>
+     <small class="ai look">${esc(r.why||"Waiting for an admin.")}</small>
      <small>${KIND[r.kind]} · from ${esc(r.name)} <span class="mono">${esc(r.by)}</span> · ${when(r.at)}${r.mod?` · moderator <span class="mono">${esc(r.mod)}</span>`:""}</small>
      ${r.url?`<small><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a></small>`:""}${r.repo?`<small>Repo: ${esc(r.repo)}</small>`:r.wantsRepo?`<small>Wants a repo made for them${r.github?" · GitHub: "+esc(r.github):""}</small>`:""}${r.note?`<small>“${esc(r.note)}”</small>`:""}
-     ${r.url?(r.ai?`<small class="ai ${r.ai.verdict}">Claude: ${r.ai.verdict==="ok"?"looks fine":"take a look"}. ${esc(r.ai.summary)}${r.ai.notes.map(n=>"<br>· "+esc(n)).join("")}</small>`:`<small class="ai">Claude hasn't read this site (no key saved, or the site couldn't be opened).</small>`):`<small class="ai">No site yet. Approving gives them control of the page; the site itself still has to be built.</small>`}</div>
+     ${r.url?(r.ai?`<small class="ai ${r.ai.verdict}">Claude: ${r.ai.verdict==="ok"?"looks fine":"take a look"}. ${esc(r.ai.summary)}${r.ai.notes.map(n=>"<br>· "+esc(n)).join("")}</small>`:`<small class="ai">Claude hasn't read this site (no key saved, or the site couldn't be opened).</small>`):r.wantsRepo?`<small class="ai">Approving makes the repo brophyprep-club/${r.slug} with a starter page, invites those GitHub users, and puts it at brophyprep.club/${r.slug}.</small>`:`<small class="ai">No site link. Approving gives them control of the page.</small>`}</div>
      <button class="btn sm primary" data-rq="${r.id}" data-a="approve">Approve</button><button class="btn sm" data-rq="${r.id}" data-a="deny">Turn down</button></div>`).join("");
   const al=ask.map(a=>`<div class="row"><div class="t"><b>${esc(nm(a.slug))} wants brophyprep.club/${esc(a.name)}</b><small class="ai look">Claude wasn't sure: ${esc(a.note||"")}</small><small>asked by <span class="mono">${esc(a.by)}</span> · ${when(a.at)}</small></div>
      <button class="btn sm primary" data-al="${esc(a.name)}" data-a="approve">Approve</button><button class="btn sm" data-al="${esc(a.name)}" data-a="deny">Turn down</button></div>`).join("");
   box.innerHTML=(rq+al||`<div class="row"><div class="t"><small>Nothing is waiting.</small></div></div>`)
    +(given.length?`<div class="row"><div class="t"><b>Extra addresses in use</b><div class="people">${given.map(a=>`<span class="person">/${esc(a.name)} → ${esc(nm(a.slug))}<button aria-label="Remove ${esc(a.name)}" data-al="${esc(a.name)}" data-a="remove">×</button></span>`).join("")}</div></div></div>`:"");
   box.querySelectorAll("[data-rq]").forEach(b=>b.onclick=async()=>{const r=await call("/api/admin/request",{id:b.dataset.rq,action:b.dataset.a});if(r.sites){renderAdmin(r);if(b.dataset.a==="approve")toast("Approved.")}});
+  box.querySelectorAll("[data-rq][data-a=approve]").forEach(b=>b.addEventListener("click",()=>{b.disabled=true;b.textContent="Working…"}));
   box.querySelectorAll("[data-al]").forEach(b=>b.onclick=async()=>{const r=await call("/api/admin/alias",{alias:b.dataset.al,action:b.dataset.a});if(r.sites)renderAdmin(r)});
 }
 /* ---- signed-in screens: your clubs, who can edit, and the admin tools ---- */

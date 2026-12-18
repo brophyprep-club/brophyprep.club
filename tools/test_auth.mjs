@@ -7,15 +7,36 @@ const gen = () => crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulus
 const { publicKey, privateKey } = await gen(), other = (await gen()).privateKey;
 const jwk = { ...(await crypto.subtle.exportKey("jwk", publicKey)), kid: "test", alg: "RS256", use: "sig" };
 let claudeCalls = [];
+// A pretend GitHub: checks the app's signed pass, then records what the site asks it to do.
+const { generateKeyPairSync, createVerify } = await import("node:crypto");
+const ghKeys = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs1", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
+const ghCalls = [], ghRepos = new Set();
+function github(u, o) {
+  const path = u.slice("https://api.github.com".length), auth = o.headers.authorization.slice(7), body = o.body ? JSON.parse(o.body) : null;
+  const J = (x, status = 200) => new Response(JSON.stringify(x), { status });
+  if (path.startsWith("/orgs/brophyprep-club/installation") || path.startsWith("/app/")) {
+    const [h, p, s] = auth.split("."), claims = JSON.parse(Buffer.from(p, "base64url"));
+    const good = createVerify("RSA-SHA256").update(h + "." + p).verify(ghKeys.publicKey, Buffer.from(s, "base64url")) && claims.iss === "4242" && claims.exp - claims.iat <= 600;
+    if (!good) return J({ message: "bad pass" }, 401);
+    return path.startsWith("/orgs/") ? J({ id: 7 }) : J({ token: "ghs_test" }, 201);
+  }
+  if (auth !== "ghs_test") return J({}, 401);
+  ghCalls.push({ method: o.method, path, body });
+  if (path === "/orgs/brophyprep-club/repos") { if (ghRepos.has(body.name)) return J({}, 422); ghRepos.add(body.name); return J({}, 201); }
+  return J({}, 201);
+}
 globalThis.fetch = async (u, o = {}) => {
   u = String(u);
+  if (u.startsWith("https://api.github.com/")) return github(u, o);
+  if (u.startsWith("https://brophyprep-club.github.io/")) return new Response("<html><body><h1>New club site</h1></body></html>", { headers: { "content-type": "text/html" } });
+  if (u.startsWith("https://sites.google.com/view/oddclub")) return new Response("<html><body><h1>FLAGME</h1></body></html>", { headers: { "content-type": "text/html" } });
   if (u.includes("googleapis.com/oauth2/v3/certs")) return new Response(JSON.stringify({ keys: [jwk] }));
   if (u.startsWith("https://api.anthropic.com/v1/messages") && o.body.includes('"decision"')) { claudeCalls.push({ headers: o.headers, body: JSON.parse(o.body) });   // "may this club have this address?"
     const wants = /Requested address: \/([a-z0-9-]+)/.exec(JSON.parse(o.body).messages[0].content)[1];
     return new Response(JSON.stringify({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(wants === "sports" ? { decision: "ask", reason: "Several clubs could claim it." } : { decision: "approve", reason: "Fits the club." }) }], usage: {} })); }
   if (u.startsWith("https://sites.google.com/view/chessclub")) return new Response(`<html><body><h1>Chess Club</h1></body></html>`, { headers: { "content-type": "text/html" } });
   if (u.startsWith("https://api.anthropic.com/v1/messages")) { claudeCalls.push({ headers: o.headers, body: JSON.parse(o.body) });
-    return new Response(JSON.stringify({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: JSON.stringify({ verdict: "ok", summary: "A normal club page.", notes: [] }) }], usage: { input_tokens: 9000, output_tokens: 200 } })); }
+    return new Response(JSON.stringify({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: JSON.stringify(o.body.includes("FLAGME") ? { verdict: "look", summary: "Something to check.", notes: ["A line to look at."] } : { verdict: "ok", summary: "A normal club page.", notes: [] }) }], usage: { input_tokens: 9000, output_tokens: 200 } })); }
   if (u.startsWith("https://www.brophyracing.club/")) return new Response(`<html><body><h1>Racing</h1><a href="/standings">Standings</a><script>secret()</script></body></html>`, { headers: { "content-type": "text/html" } });
   throw new Error("unexpected fetch " + u);
 };
@@ -118,13 +139,16 @@ check("a listed club with no page opens its card", (await page(PUB + "/chess/"))
 check("link must be https and public", (await kidA("/api/request", { slug: "chess", kind: "google", url: "http://10.0.0.1/" })).status, 400);
 check("link can't point back at this site", (await kidA("/api/request", { slug: "chess", kind: "google", url: "https://brophyprep.club/fpv/" })).status, 400);
 check("club must be on the list", (await kidA("/api/request", { slug: "made-up", kind: "google" })).status, 400);
-r = await kidA("/api/request", { slug: "chess", kind: "google", url: "https://sites.google.com/view/chessclub/home", note: "<b>hi</b>" });
-check("request is saved as waiting", r.j.requests?.[0]?.status, "pending");
+r = await kidA("/api/request", { slug: "chess", kind: "google", url: "https://sites.google.com/view/chessclub/home" });
+check("someone not recorded as a leader is asked for a note", r.status === 409 && r.j.needNote === true);
+r = await kidA("/api/request", { slug: "chess", kind: "google", url: "https://sites.google.com/view/chessclub/home", note: "<b>hi</b> I run this club now" });
+check("with a note it is saved as waiting", r.j.requests?.[0]?.status === "pending" && r.j.auto === false);
+check("and says why it wasn't automatic", r.j.why.startsWith("Not on the school's list"));
 check("asking twice is refused", (await kidA("/api/request", { slug: "chess", kind: "google" })).status, 400);
 check("a student can't approve it", (await kidA("/api/admin/request", { id: r.j.requests[0].id, action: "approve" })).status, 403);
 ad = await owner("/api/admin");
 check("admin sees it, with Claude's read of the site", ad.j.requests?.[0]?.ai?.verdict, "ok");
-check("the note can't carry HTML", ad.j.requests[0].note, "bhi/b");
+check("the note can't carry HTML", ad.j.requests[0].note, "bhi/b I run this club now");
 check("still no page before approval", (await page(PUB + "/chess/")).status, 302);
 ad = await owner("/api/admin/request", { id: ad.j.requests[0].id, action: "approve" });
 check("approved: gone from the waiting list", ad.j.requests.length, 0);
@@ -132,6 +156,33 @@ check("approved: the club's page is live", (await page(PUB + "/chess/")).status,
 check("approved: the home page is told", (await (await hit(PUB + "/api/config")).json()).live.join(), "chess");
 check("approved: Claude's review is on file", ad.j.reviews.chess?.verdict, "ok");
 check("approved: the asker can manage the club", (await kidA("/api/club?slug=chess")).j.site, "https://sites.google.com/view/chessclub/");
+
+console.log("-- recorded leaders go straight through, with a repo");
+const spare = JSON.parse(readFileSync(new URL("../clubs.json", import.meta.url))).map((c) => c.slug).filter((s) => !["chess", "ai-innovation-council", "fpv", "rc"].includes(s) && !JSON.parse(readFileSync(new URL("../mirror.json", import.meta.url)))[s]);
+r = await owner("/api/request", { slug: spare[0], kind: "ai", wantsRepo: true, github: "octocat" });
+check("a repo request waits while GitHub isn't connected", r.j.auto === false && r.j.why.startsWith("GitHub isn't connected") && ghCalls.length === 0);
+env.GITHUB_APP_ID = "4242"; env.GITHUB_APP_KEY = ghKeys.privateKey;
+r = await owner("/api/request", { slug: "ai-innovation-council", kind: "ai", wantsRepo: true, github: "octocat, @second-user, bad_name!, ../x" });
+let mine = r.j.requests[0];
+check("a recorded leader is approved without an admin", r.j.auto === true && mine.status === "approved" && mine.doneBy === "auto");
+check("the repo is made in the organization", ghCalls[0].path === "/orgs/brophyprep-club/repos" && ghCalls[0].body.name === "ai-innovation-council" && mine.made.repo === "https://github.com/brophyprep-club/ai-innovation-council");
+const puts = ghCalls.filter((c) => c.path.includes("/contents/"));
+check("it gets a starter page and the rules file", puts.map((c) => c.path.split("/contents/")[1]).join(), "index.html,CLAUDE.md");
+const starter = Buffer.from(puts[0].body.content, "base64").toString();
+check("the starter page has the club's name and the back link", starter.includes("AI Innovation Council") && starter.includes('href="https://brophyprep.club/"'));
+check("hosting is switched on", ghCalls.some((c) => c.path === "/repos/brophyprep-club/ai-innovation-council/pages" && c.body.source.branch === "main"));
+check("only real GitHub usernames are invited", mine.made.invited.join() === "octocat,second-user" && mine.made.failed.length === 2 && !ghCalls.some((c) => c.path.includes("..")));
+check("the club's address shows the new site", (await page(PUB + "/ai-innovation-council/")).status, 200);
+r = await owner("/api/request", { slug: spare[1], kind: "google", url: "https://sites.google.com/view/oddclub" });
+check("a leader's link Claude flags still waits for an admin", r.j.auto === false && r.j.why.startsWith("Claude flagged"));
+r = await owner("/api/request", { slug: "fpv", kind: "own", url: "https://sites.google.com/view/chessclub" });
+check("a club that already has a page always waits", r.j.auto === false && r.j.why === "This club already has a page.");
+const n0 = ghCalls.length;
+r = await kidA("/api/request", { slug: spare[2], kind: "ai", wantsRepo: true, github: "octocat", note: "I started this club last week." });
+check("no repo is made until an admin approves", r.j.auto === false && ghCalls.length === n0);
+ad = await owner("/api/admin"); ad = await owner("/api/admin/request", { id: ad.j.requests.find((x) => x.slug === spare[2]).id, action: "approve" });
+check("then the admin's approval makes it", ghCalls.length > n0 && (await page(PUB + "/" + spare[2] + "/")).status === 200);
+for (const x of (await owner("/api/admin")).j.requests) await owner("/api/admin/request", { id: x.id, action: "deny" });
 
 console.log("-- extra addresses");
 r = await kidA("/api/club/alias", { slug: "chess", alias: " Check Mate ", action: "add" });

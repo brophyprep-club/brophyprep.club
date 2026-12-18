@@ -217,16 +217,33 @@ async function api(req, env, url) {
       const mod = String(body.mod || "").trim().toLowerCase();
       if (mod && !goodEmail(mod)) return json({ error: "The moderator's email doesn't look right." }, 400);
       const txt = (v, n) => String(v || "").replace(/[<>]/g, "").trim().slice(0, n);
+      // Is this person on the school's own list for this club (student leader or moderator)?
+      const leader = !!env.EDITOR_KEY && listed[slug].includes(hex(await hmac(env.EDITOR_KEY, me.email)));
+      const trusted = leader || me.admin;
+      const hasSite = !!((await asset(env, url, "/mirror.json"))[slug] || st.sites[slug]);
+      if (!trusted && txt(body.note, 300).length < 15)
+        return json({ needNote: true, error: "It doesn't look like you're recorded as a leader of this club. Add a note explaining your situation, and an admin will review it." }, 409);
       const id = crypto.randomUUID().slice(0, 8);
-      const reqst = { id, slug, kind, url: site, repo: txt(body.repo, 120), wantsRepo: body.wantsRepo === true, mod, github: txt(body.github, 120), note: txt(body.note, 300), by: me.email, name: me.name, at: Date.now(), status: "pending" };
+      const reqst = { id, slug, kind, url: site, repo: txt(body.repo, 120), wantsRepo: body.wantsRepo === true, mod, github: txt(body.github, 120), note: txt(body.note, 300), by: me.email, name: me.name, at: Date.now(), status: "pending", leader };
       st.requests[id] = reqst; await saveState(env, st);
       if (site) {                                         // Claude reads the linked site right away, if a key is saved
         const r = await reviewSite(env, url, slug, { url: site });
-        if (r.review) { const fresh = await loadState(env); if (fresh.requests[id]) { fresh.requests[id].ai = r.review; await saveState(env, fresh); } }
+        if (r.review) { reqst.ai = r.review; const fresh = await loadState(env); if (fresh.requests[id]) { fresh.requests[id].ai = r.review; await saveState(env, fresh); } }
       }
+      // A recorded leader of a club with no page yet goes straight through (a linked site must also pass Claude's read).
+      // Everything else waits for an admin, and the request says why.
+      const why = !trusted ? "Not on the school's list as a leader of this club."
+        : hasSite ? "This club already has a page."
+        : site && !reqst.ai ? "Claude couldn't read the linked site."
+        : site && reqst.ai.verdict !== "ok" ? "Claude flagged something on the linked site."
+        : kind !== "google" && reqst.wantsRepo && !(env.GITHUB_APP_ID && env.GITHUB_APP_KEY) ? "GitHub isn't connected yet, so the repo can't be made. An admin can approve this once it is."
+        : "";
+      if (why) { const fresh = await loadState(env); if (fresh.requests[id]) { fresh.requests[id].why = why; await saveState(env, fresh); } }
+      else await approveRequest(env, url, id, "auto");
+      const now = await loadState(env);
+      return json({ auto: !why, why, requests: myRequests(now, me) });
     }
-    const now = await loadState(env);
-    return json({ requests: Object.values(now.requests).filter((r) => r.by === me.email).sort((a, b) => b.at - a.at).slice(0, 10) });
+    return json({ requests: myRequests(await loadState(env), me) });
   }
 
   if (path === "/api/club" || path === "/api/club/editors" || path === "/api/club/alias") {
@@ -287,15 +304,8 @@ async function api(req, env, url) {
   } else if (path === "/api/admin/request" && post) {    // a club asked for its page
     const r = st.requests[String(body.id || "")];
     if (!r) return json({ error: "That request is gone." }, 404);
-    if (body.action === "approve") {
-      r.status = "approved"; r.doneBy = me.email;
-      if (r.url && !(await asset(env, url, "/mirror.json"))[r.slug]) st.sites[r.slug] = { url: r.url, by: me.email, at: Date.now() };
-      if (r.ai) st.reviews[r.slug] = r.ai;
-      const list = (st.editors[r.slug] = st.editors[r.slug] || []);
-      for (const e of [r.by, r.mod]) if (e && !list.includes(e) && list.length < 30) list.push(e);
-    } else if (body.action === "deny") { r.status = "denied"; r.doneBy = me.email; }
-    else delete st.requests[r.id];
-    await saveState(env, st);
+    if (body.action === "approve") { const fresh = await approveRequest(env, url, r.id, me.email); if (fresh) Object.assign(st, fresh); }
+    else { if (body.action === "deny") { r.status = "denied"; r.doneBy = me.email; } else delete st.requests[r.id]; await saveState(env, st); }
   } else if (path === "/api/admin/site" && post) {       // set or clear a club's site link directly
     const slug = String(body.slug || "");
     if (!listed[slug]) return json({ error: "No such club." }, 404);
@@ -333,6 +343,126 @@ async function api(req, env, url) {
     ai: { set: !!key, hint: key ? "…" + key.slice(-4) : "" },
   });
 }
+
+const myRequests = (st, me) => Object.values(st.requests).filter((r) => r.by === me.email).sort((a, b) => b.at - a.at).slice(0, 10);
+
+// Approving a request: make the GitHub repo if they asked for one, point the club's address at the site,
+// file Claude's review, and let the asker and the moderator they named manage the page.
+async function approveRequest(env, url, id, by) {
+  let st = await loadState(env), r = st.requests[id];
+  if (!r) return null;
+  const made = r.kind !== "google" && r.wantsRepo && !r.made?.repo ? await makeRepo(env, url, r) : null;
+  st = await loadState(env); r = st.requests[id];            // the GitHub calls take a while: start from fresh data
+  if (!r) return null;
+  r.status = "approved"; r.doneBy = by; r.doneAt = Date.now();
+  if (made) r.made = made;
+  const link = r.url || made?.site;
+  if (link && !(await asset(env, url, "/mirror.json"))[r.slug]) st.sites[r.slug] = { url: link, by, at: Date.now() };
+  if (r.ai) st.reviews[r.slug] = r.ai;
+  const list = (st.editors[r.slug] = st.editors[r.slug] || []);
+  for (const e of [r.by, r.mod]) if (e && !list.includes(e) && list.length < 30) list.push(e);
+  await saveState(env, st);
+  return st;
+}
+
+/* GitHub: club repos live in the brophyprep-club organization and are made by a GitHub App installed there.
+   Settings: GITHUB_APP_ID and GITHUB_APP_KEY (the app's private key, the whole .pem text). Without them,
+   approval still works and the request says no repo was made. */
+const GH_ORG = "brophyprep-club";
+const derLen = (n) => (n < 128 ? [n] : n < 256 ? [0x81, n] : [0x82, n >> 8, n & 255]);
+function pemToPkcs8(pem) {                                   // GitHub hands out PKCS#1 keys; WebCrypto wants PKCS#8
+  const der = Uint8Array.from(atob(pem.replace(/\\n/g, "\n").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")), (c) => c.charCodeAt(0));
+  if (!/RSA PRIVATE KEY/.test(pem)) return der;
+  const oct = [0x04, ...derLen(der.length), ...der];
+  const body = [0x02, 0x01, 0x00, 0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00, ...oct];
+  return Uint8Array.from([0x30, ...derLen(body.length), ...body]);
+}
+const ghCall = (token, path, method = "GET", body) => fetch("https://api.github.com" + path, { method,
+  headers: { authorization: "Bearer " + token, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "brophyprep-club", ...(body ? { "content-type": "application/json" } : {}) },
+  body: body ? JSON.stringify(body) : undefined });
+async function ghToken(env) {                                // a short-lived token for the organization
+  if (!env.GITHUB_APP_ID || !env.GITHUB_APP_KEY) return null;
+  const now = Math.floor(Date.now() / 1000), part = (o) => b64u(enc.encode(JSON.stringify(o)));
+  const head = part({ alg: "RS256", typ: "JWT" }) + "." + part({ iat: now - 30, exp: now + 540, iss: String(env.GITHUB_APP_ID) });
+  const key = await crypto.subtle.importKey("pkcs8", pemToPkcs8(env.GITHUB_APP_KEY), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const jwt = head + "." + b64u(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(head)));
+  const inst = await (await ghCall(jwt, `/orgs/${GH_ORG}/installation`)).json();
+  if (!inst.id) return null;
+  return (await (await ghCall(jwt, `/app/installations/${inst.id}/access_tokens`, "POST")).json()).token || null;
+}
+const b64text = (s) => { let o = ""; for (const c of enc.encode(s)) o += String.fromCharCode(c); return btoa(o); };
+const safe = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+async function makeRepo(env, url, r) {
+  try {
+    const token = await ghToken(env);
+    if (!token) return { error: "GitHub isn't connected yet, so no repo was made." };
+    const club = (await asset(env, url, "/clubs.json")).find((c) => c.slug === r.slug) || { name: r.slug, blurb: "" };
+    const name = r.slug, repo = `https://github.com/${GH_ORG}/${name}`, site = `https://${GH_ORG}.github.io/${name}/`;
+    const made = await ghCall(token, `/orgs/${GH_ORG}/repos`, "POST", { name, description: `${club.name} at Brophy College Preparatory: brophyprep.club/${name}`,
+      homepage: `https://brophyprep.club/${name}/`, auto_init: true, has_wiki: false, has_projects: false });
+    const existed = made.status === 422;                     // already there: leave its files alone
+    if (!made.ok && !existed) return { error: "GitHub would not make the repo (" + made.status + ")." };
+    if (!existed) {
+      const files = { "index.html": starterPage(club, name), "CLAUDE.md": starterNotes(club, name) };
+      for (const [file, text] of Object.entries(files)) {
+        for (let tries = 0; tries < 3; tries++) {             // a brand-new repo can take a moment to accept files
+          const put = await ghCall(token, `/repos/${GH_ORG}/${name}/contents/${file}`, "PUT", { message: "Start the club site", content: b64text(text) });
+          if (put.ok) break;
+          await new Promise((res) => setTimeout(res, 700));
+        }
+      }
+    }
+    const pages = await ghCall(token, `/repos/${GH_ORG}/${name}/pages`, "POST", { source: { branch: "main", path: "/" } });
+    const invited = [], failed = [];
+    for (const u of [...new Set(String(r.github || "").split(/[\s,]+/).map((s) => s.replace(/^@/, "")).filter(Boolean))].slice(0, 6)) {
+      if (!/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(u)) { failed.push(u.slice(0, 40)); continue; }
+      (await ghCall(token, `/repos/${GH_ORG}/${name}/collaborators/${u}`, "PUT", { permission: "maintain" })).ok ? invited.push(u) : failed.push(u);
+    }
+    return { repo, site, invited, failed, existed, pages: pages.ok || pages.status === 409 };
+  } catch { return { error: "GitHub could not be reached, so no repo was made." }; }
+}
+const starterPage = (club, slug) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${safe(club.name)} · Brophy College Preparatory</title>
+<style>
+  body{margin:0;font:17px/1.6 system-ui,sans-serif;color:#1c1a17;background:#f7f4ee}
+  main{max-width:680px;margin:0 auto;padding:12vh 24px 80px}
+  h1{font-size:clamp(34px,7vw,56px);line-height:1.05;margin:0 0 16px}
+  p{color:#55514a}
+  footer{text-align:center;padding:28px;font-size:14px}
+  footer a{color:#8a1c22}
+</style>
+</head>
+<body>
+<main>
+  <h1>${safe(club.name)}</h1>
+  <p>${safe(club.blurb)}</p>
+  <p><em>This page is brand new. Its club leaders are building it.</em></p>
+</main>
+<footer><a href="https://brophyprep.club/">← Back to brophyprep.club</a></footer>
+</body>
+</html>
+`;
+const starterNotes = (club, slug) => `# ${club.name} website
+
+This repo is the website at https://brophyprep.club/${slug}/ . Anything pushed to the \`main\` branch goes live in a minute or two.
+
+## Rules (for people and for AI assistants editing this site)
+
+- The site is public and its members are students. No full names of students, no photos of students without permission, no phone numbers, home addresses or personal emails.
+- Keep it appropriate for a school community and follow Brophy's student handbook.
+- Keep the "Back to brophyprep.club" link at the bottom middle of every page.
+- Use relative links (\`about.html\`, \`img/logo.png\`), never links that start with \`/\`: the site is served under \`/${slug}/\`.
+- Plain HTML, CSS and JavaScript only. No build step: \`index.html\` at the top of the repo is the home page.
+- Don't build your own sign-in or collect personal information without asking a brophyprep.club admin first.
+
+## About the club
+
+${club.blurb}
+`;
 
 const RESERVED = new Set("api img edit manage docs privacy terms admin login signin signup sign-in account accounts my www mail help about start setup settings dashboard static assets css js club clubs brophy brophyprep broncos school office admissions athletics alumni giving donate principal president staff faculty security support official news calendar store".split(" "));
 // A club's site link must be a normal public https address, and not this site itself.

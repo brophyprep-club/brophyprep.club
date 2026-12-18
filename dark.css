@@ -55,3 +55,8 @@ button.site.add{font:inherit;text-align:center}
 .person.al.pending{border-color:var(--wait)}.person.al.denied{opacity:.6;text-decoration:line-through}
 .askform{max-width:640px;display:grid;gap:18px}
 #queue .row{align-items:flex-start;flex-wrap:wrap}#queue .row .t{flex:1 1 320px}#queue .row .t small{display:block}
+#notedlg{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:0;max-width:460px;width:calc(100% - 32px)}
+#notedlg::backdrop{background:rgba(0,0,0,.7)}
+.notebox{padding:26px;display:grid;gap:12px}.notebox h3{font:400 30px/1 var(--serif);margin:0}.notebox p{margin:0;color:var(--soft)}
+.notebox textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:10px 12px;font:inherit;resize:vertical}
+.notebox .acts{display:flex;gap:8px}

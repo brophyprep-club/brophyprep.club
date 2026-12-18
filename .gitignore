@@ -5,3 +5,6 @@ secrets.json
 .dev.vars
 .wrangler/
 node_modules/
+secrets*.json
+*.pem
+GITHUB-PROMPT.md
