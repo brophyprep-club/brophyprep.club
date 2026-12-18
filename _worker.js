@@ -41,7 +41,7 @@ export default {
       }
       if (split && onAccount) {                                    // account address: no club copies here
         if (url.pathname === "/") return Response.redirect(accountURL + "/manage/", 302);
-        if (!/^\/(api|manage|edit|img)(\/|$)|^\/(site\.css|dark\.css|clubs\.js|404\.html|favicon\.ico)$/.test(url.pathname)) return Response.redirect(mainURL + url.pathname + url.search, 302);
+        if (!/^\/(api|manage|edit|img)(\/|$)|^\/(site\.css|dark\.css|clubs\.js|art\.js|404\.html|favicon\.ico)$/.test(url.pathname)) return Response.redirect(mainURL + url.pathname + url.search, 302);
       }
       if (url.pathname === "/api/whoami") return await whoami(req, env, url, mainURL);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url);
