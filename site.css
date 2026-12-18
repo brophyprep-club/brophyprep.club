@@ -1,7 +1,7 @@
 :root{
   --bg:#f6f2ea; --card:#fffdf8; --ink:#1d1b19; --soft:#6d665d; --line:#e2dacb;
   --red:#a6192e; --red-ink:#fff; --ok:#2d7045; --wait:#98701c;
-  --serif:"Instrument Serif",Georgia,serif; --sans:Inter,system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --serif:Fraunces,"Iowan Old Style",Georgia,serif; --sans:"Instrument Sans",system-ui,sans-serif; --mono:"DM Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not(.paper){
   --bg:#151312; --card:#1e1b19; --ink:#f1ebe0; --soft:#a39a8d; --line:#342f2a; --red:#e0596b; --red-ink:#1a0d0f; --ok:#6fbf8a; --wait:#d9b25a;
@@ -224,12 +224,20 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border
 #collage.still img{animation:none}
 @media (prefers-reduced-motion:reduce){#collage img{animation:none}}
 @media (prefers-color-scheme:dark){:root:not(.paper) #collage .wash{opacity:.12}:root:not(.paper) #collage i{opacity:calc(var(--o)*.95)}:root:not(.paper) #collage img{filter:brightness(1.12) saturate(.9)}}
-@media (max-width:760px){.hero{background:radial-gradient(ellipse 120% 60% at 40% 50%,color-mix(in srgb,var(--bg) 72%,transparent) 40%,transparent 100%)}}
+@media (max-width:760px){.hero::before{inset:-50px -24px -40px -24px;background:radial-gradient(farthest-side,color-mix(in srgb,var(--bg) 90%,transparent) 0,color-mix(in srgb,var(--bg) 82%,transparent) 70%,transparent 100%)}#collage i{opacity:calc(var(--o)*.7)}}
 body>header{z-index:20}main,section,footer,.strip{position:relative;z-index:1}
 /* a soft sheet of paper behind the words, so the paintings never fight the text */
-.hero{background:radial-gradient(ellipse 62% 70% at 26% 52%,color-mix(in srgb,var(--bg) 94%,transparent) 45%,transparent 100%)}
+.hero{position:relative}
+.hero::before{content:"";position:absolute;z-index:-1;inset:-90px 22% -70px -220px;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 95%,transparent) 0,color-mix(in srgb,var(--bg) 88%,transparent) 60%,transparent 100%)}
 .hero h1,.hero .lede,h2,.h2s,section .lede,.kicker,.sechead .note{text-shadow:0 0 14px var(--bg),0 0 5px var(--bg),0 0 2px var(--bg)}
 section{border-top-color:color-mix(in srgb,var(--line) 60%,transparent)}
 .hero{padding-top:110px;padding-bottom:70px}
 #intramurals .chips{display:flex;flex-wrap:wrap;gap:6px}
 #chips .chip:not([aria-pressed=true]),#intramurals .chip{background:var(--card)}
+
+/* type: Fraunces for headings (a warm old-style serif), Instrument Sans for reading, DM Mono for labels */
+h1,h2,h3,.h2s,.way .l{font-optical-sizing:auto;letter-spacing:-.012em}
+h1{font-weight:340;letter-spacing:-.022em}h1 i{font-weight:320}
+h2,.h2s{font-weight:360}
+body{letter-spacing:-.003em}
