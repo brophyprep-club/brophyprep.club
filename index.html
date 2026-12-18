@@ -7,7 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=12">
+<style>/* kept in the page itself so the paintings can never show up unstyled */
+#collage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}#collage i{position:absolute;display:block;opacity:0}#collage img{display:block;width:100%;height:auto}</style>
+<link rel="preload" as="image" href="img/art/wash.jpg?v=12">
 </head>
 <body>
 
@@ -128,8 +131,8 @@
 </div></footer>
 <div class="toast" id="toast"></div>
 
-<script src="clubs.js"></script>
-<script src="art.js"></script>
+<script src="clubs.js?v=12"></script>
+<script src="art.js?v=12"></script>
 <script>
 const CAT={"STEM & build":"#2a72a0","Service & justice":"#2d7045","Culture & faith":"#6450ab","Arts & media":"#b9348a","Business & civics":"#98701c","Sports & outdoors":"#b0532a","Games & hobbies":"#4a6a7a"};
 const $=s=>document.querySelector(s);
@@ -247,10 +250,14 @@ $("#playclubs").innerHTML=CLUBS.filter(k=>/pickleball|ping pong|spikeball|ultima
         const x=-4+((i*37+L*23)%100)/100*88+rnd()*8, y=(i+.15+rnd()*.7)/n*span;
         html+=`<i style="left:${x.toFixed(1)}%;top:${y.toFixed(0)}px;width:${w.toFixed(0)}px;--d:${depth};--o:${op}"><img src="img/art/${a[0]}" width="${a[1]}" height="${a[2]}" alt="" loading="${y<vh*1.5?"eager":"lazy"}" decoding="async" style="--r:${(rnd()*18-9).toFixed(1)}deg;animation-duration:${(8+rnd()*10).toFixed(1)}s;animation-delay:-${(rnd()*12).toFixed(1)}s"></i>`;
       }});
-    box.innerHTML=html;
+    box.innerHTML=html;laidAt=document.documentElement.scrollHeight;
+    // each painting fades in once its picture has arrived, so nothing pops
+    box.querySelectorAll("img").forEach(im=>{const on=()=>im.parentNode.classList.add("in");im.complete&&im.naturalWidth?on():im.addEventListener("load",on,{once:true})});
+    setTimeout(()=>box.classList.add("ready"),40);
   }
+  let laidAt=0;
   lay();let w=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-w)>80){w=innerWidth;lay()}});
-  addEventListener("load",()=>setTimeout(lay,400));          // the page is taller once the club list is drawn
+  addEventListener("load",()=>{const h=document.documentElement.scrollHeight;if(Math.abs(h-laidAt)>laidAt*.2)lay()});   // only if the page turned out much taller
   if(still)box.classList.add("still");                       // no drifting or leaning; scrolling still moves them, since you are the one moving
   let tick=0;const set=()=>{tick=0;box.style.setProperty("--s",scrollY)};
   addEventListener("scroll",()=>{if(!tick)tick=requestAnimationFrame(set)},{passive:true});set();

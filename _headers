@@ -1,0 +1,6 @@
+/*.css
+  Cache-Control: public, max-age=300, must-revalidate
+/*.js
+  Cache-Control: public, max-age=300, must-revalidate
+/img/art/*
+  Cache-Control: public, max-age=604800

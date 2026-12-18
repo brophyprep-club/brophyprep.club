@@ -30,7 +30,7 @@ for sheet in sorted(glob.glob(os.path.join(root, "art", "raw", "sheet*.png"))):
             sp.save(os.path.join(out, name), "WEBP", quality=82, method=6)
             sprites.append([name, sp.width, sp.height])
 wash = os.path.join(root, "art", "raw", "wash.png")
-if os.path.exists(wash):
+if False and os.path.exists(wash):  # the wash is now img/art/wash.jpg, made by hand from art/raw/wash.png
     w = lift(Image.open(wash)); w.thumbnail((1400, 1400)); w.save(os.path.join(out, "wash.webp"), "WEBP", quality=70, method=6)
 open(os.path.join(root, "art.js"), "w").write("const ART=" + json.dumps(sprites, separators=(",", ":")) + ";\n")
 print(len(sprites), "sprites,", sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out)) // 1024, "KB")
