@@ -245,3 +245,15 @@ body{letter-spacing:-.003em}
 #collage i.in{opacity:var(--o)}
 @media (max-width:760px){#collage i.in{opacity:calc(var(--o)*.7)}}
 @media (prefers-reduced-motion:reduce){#collage i,#collage .wash{transition:none}}
+
+/* the "still in development" notice: slides up on every visit, closes on a click */
+#devnote{position:fixed;left:50%;bottom:22px;z-index:60;width:min(440px,calc(100vw - 28px));box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 44px 16px 20px;box-shadow:0 24px 50px -22px rgba(40,20,10,.45),0 2px 6px rgba(40,20,10,.06);opacity:0;visibility:hidden;transform:translate(-50%,18px);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+#devnote.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
+#devnote .tag{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+#devnote p{margin:6px 0 14px;font-size:15px;line-height:1.45;color:var(--soft)}
+#devnote p b{display:block;font:500 19px/1.25 var(--serif);color:var(--ink);margin-bottom:3px}
+#devnote .row{display:flex;gap:8px;flex-wrap:wrap}
+#devnote .x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--soft);font-size:22px;line-height:1;cursor:pointer}
+#devnote .x:hover{background:var(--line);color:var(--ink)}
+@media (max-width:520px){#devnote{bottom:12px;padding:16px 40px 14px 16px}}
+@media (prefers-reduced-motion:reduce){#devnote{transition:none}}

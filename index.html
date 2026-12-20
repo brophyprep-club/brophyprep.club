@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=12">
+<link rel="stylesheet" href="site.css?v=13">
 <style>/* kept in the page itself so the paintings can never show up unstyled */
 #collage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}#collage i{position:absolute;display:block;opacity:0}#collage img{display:block;width:100%;height:auto}</style>
 <link rel="preload" as="image" href="img/art/wash.jpg?v=12">
@@ -22,6 +22,15 @@
 </div></header>
 
 <div id="collage" aria-hidden="true"></div>
+<aside id="devnote" role="status" aria-label="Site notice">
+  <span class="tag">Early preview</span>
+  <p><b>This site is new and still being built.</b> Some things may change. Club leaders, you're welcome to add your club's website now.</p>
+  <div class="row"><a class="btn primary" href="#start">Add your club's site</a><button class="btn" type="button" data-x>Got it</button></div>
+  <button class="x" type="button" data-x aria-label="Close this notice">&times;</button>
+</aside>
+<script>(()=>{const n=document.getElementById("devnote"),shut=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),400)};
+setTimeout(()=>n.classList.add("on"),500);n.addEventListener("click",e=>{if(e.target.closest("[data-x],a"))shut()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&n.isConnected)shut()})})()</script>
 <main id="top">
 <div class="wrap">
   <div class="hero">
