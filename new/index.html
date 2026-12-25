@@ -1,130 +1,213 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Brophy Clubs · Club websites</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#fdf7eb"><title>Brophy Clubs and Activities</title>
+<link rel="preload" href="young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Figtree;src:url(./figtree-latin-wght-normal.woff2)}
-@font-face{font-family:Young;src:url(./young-serif-latin-400-normal.woff2)}
+@font-face{font-family:Figtree;src:url(figtree-latin-wght-normal.woff2);font-weight:300 900;font-display:swap}
+@font-face{font-family:Young;src:url(young-serif-latin-400-normal.woff2);font-display:swap}
 *{box-sizing:border-box}
-:root{--paper:#fcf6e9;--ink:#252730;--red:#982236;--rule:#d8cbb6;scroll-padding-top:92px}
-body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.45 Figtree,Arial,sans-serif}
+:root{--paper:#fdf7eb;--ink:#252730;--red:#982236;--rule:#dccfb8;scroll-padding-top:84px}
+html{background:var(--paper)}
+body{color:var(--ink);margin:0;font:16px/1.45 Figtree,Arial,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
-.wrap{width:min(1260px,92%);margin:auto}
-header{position:sticky;top:0;z-index:5;background:var(--paper);border-top:5px solid var(--red);border-bottom:1px solid var(--rule)}
-header .wrap,nav,.brand,.head,.link,.find,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
-header .wrap{min-height:73px}
-.brand{font:23px Young,serif;color:var(--red);gap:10px}
-nav{gap:26px;font-weight:700;font-size:15px}
-nav a{padding:8px 0;border-bottom:2px solid transparent}
-nav a[aria-current],nav a:hover{color:var(--red);border-color:currentColor}
-#goWalk{border:1px solid var(--red);color:var(--red);border-radius:30px;padding:8px 17px}
-#goWalk:hover,#goWalk[aria-current]{color:white;background:var(--red)}
-h1,h2,h3,p{margin:0}
-h1,h2{font:clamp(36px,4.8vw,66px)/1.09 Young,Georgia,serif;letter-spacing:-.04em}
-h2{font-size:clamp(32px,4vw,47px)}
-.head{align-items:end;padding:30px 0 24px}
-
-
-#rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:38px 26px}
-.club{display:flex;flex-direction:column;justify-content:end}
-.club img{width:100%;height:auto;display:block;transition:transform .2s ease;filter:drop-shadow(0 7px 3px #42271d13)}
-.link{padding:11px 5px 16px;border-bottom:1px solid var(--rule);gap:8px;flex:1}
-h3{font:clamp(17px,1.55vw,21px)/1.22 Young,Georgia,serif;letter-spacing:-.02em}
-.visit{flex:none;font-size:14px;font-weight:800;color:var(--red)}
-.visit b{display:inline-grid;place-items:center;border-radius:50%;width:28px;height:28px;background:var(--red);color:white;margin-left:3px;font:18px Arial}
-.club:hover img,.club:focus-visible img{transform:translateY(-4px)}
-.club:hover h3,.club:hover .visit,.club:focus-visible h3{color:var(--red);text-decoration:underline}
-:focus-visible{outline:3px solid #165781;outline-offset:4px}
-#clubs{margin:68px 0 45px;border-top:3px solid var(--red)}
-.find{justify-content:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-input,select,button{color:inherit;font:inherit}
-input,select{padding:12px 15px;border:1px solid #b7ab93;background:#fffdf6;border-radius:8px;min-width:0}
-input{flex:1 1 230px}select{max-width:100%}
-#count{font-size:15px;font-weight:700}
-details{border-bottom:1px solid var(--rule)}
-summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1.75fr 1fr 1fr 25px;gap:12px;padding:17px 3px;align-items:center}
-summary::-webkit-details-marker{display:none}
-summary strong{font-size:18px}summary:after{content:'+';font-size:25px;color:var(--red);line-height:1}
-details[open] summary:after{content:'−'}
-summary:hover,details[open] summary{color:var(--red)}
-summary span{font-size:14px;color:#675948}
-details p{max-width:70ch;margin:0 0 16px}
-details a{display:inline-block;margin-bottom:20px;font-weight:800;color:var(--red);text-decoration:underline}
-footer{padding:24px 0;border-top:1px solid var(--rule);font-weight:700;color:var(--red)}
-iframe{display:block;width:100%;height:calc(100dvh - 79px);border:0}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3{font-family:Young,Georgia,serif;font-weight:400;letter-spacing:-.025em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #165781;outline-offset:4px;border-radius:6px}
 [hidden]{display:none!important}
-@media(max-width:1000px){#rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:680px){
-header .wrap{flex-direction:column;gap:4px;padding:8px 0}
-.brand{font-size:19px}.brand svg{height:29px;width:25px}
-nav{font-size:14px;gap:20px}#goWalk{padding:6px 12px}
-:root{scroll-padding-top:110px}
-iframe{height:calc(100dvh - 99px)}
-.head{padding:25px 0 22px}
-#rooms{grid-template-columns:1fr;gap:24px}
-summary{grid-template-columns:1fr 1fr 20px;gap:4px}
-summary strong{grid-column:1/3}summary:after{grid-column:3;grid-row:1/3}summary span{font-size:13px}
-.find select{flex:1 1 140px;font-size:14px}
-#clubs{margin-top:42px}
+header{position:fixed;top:0;left:0;right:0;z-index:9;height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(20px,3.4vw);transition:background .25s,box-shadow .25s}
+header.on{background:#fdf7ebf5;box-shadow:0 1px 0 var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;font:23px Young,Georgia,serif;color:var(--red);letter-spacing:-.02em}
+nav{white-space:nowrap;display:flex;align-items:center;gap:26px;font-weight:700;font-size:16px}
+nav a{padding:10px 0;border-bottom:2px solid transparent}
+nav a[aria-current],nav a:hover{color:var(--red);border-color:currentColor}
+#goWalk{border:1.5px solid var(--red);color:var(--red);border-radius:30px;padding:9px 18px;background:#fdf7ebcc}
+#goWalk:hover,#goWalk[aria-current]{color:#fff;background:var(--red)}
+#sites{position:relative;margin-top:clamp(-6vw,100svh - 60.5vw,0px);overflow:clip;background:linear-gradient(#fbf4e6 10%,#e4e2bd 17%,#cfd3a4 22%,#c9cf9d 36%,#d3d6b0 50%,#e3cf9c 60%,#e9b08a 71%,#7c6c93 79%,#3c4473 84%,#343d6b 90%,#ecd2bd 95%,#fdf7eb)}
+#sites>picture:not(.mv),#sites>picture:not(.mv) img{display:block;width:100%}#sites>picture:not(.mv) img{height:auto;margin-bottom:-1px}
+h1{position:absolute;z-index:2;left:5.2%;top:12.4vw;width:min(560px,45vw);font-size:clamp(34px,5.1vw,98px);line-height:1.04;color:#2b1c26;text-wrap:balance}
+@media(min-width:1500px){h1{width:39vw}}
+.mv{position:absolute;pointer-events:none}.mv img{display:block;width:100%;height:auto;animation:var(--a) 5s ease-in-out infinite alternate paused}
+.mv.go img{animation-play-state:running}
+#m-truck{--a:hop}#m-truck img{animation-duration:1.5s}#m-plane{--a:bank}#m-plane img{animation-duration:6s}#m-drone{--a:hover}#m-drone img{animation-duration:3.4s}#m-satellite{--a:drift}#m-satellite img{animation-duration:14s}
+@keyframes hop{from{transform:translateY(5%) rotate(1.5deg)}to{transform:translateY(-6%) rotate(-3deg)}}
+@keyframes bank{from{transform:translate(1.5%,3%) rotate(1deg)}to{transform:translate(-2%,-5%) rotate(-2deg)}}
+@keyframes hover{0%{transform:translate(-2%,2%) rotate(-1.6deg)}50%{transform:translate(1%,-4%)}100%{transform:translate(3%,1%) rotate(1.8deg)}}
+@keyframes drift{from{transform:translate(-2%,2%) rotate(-5deg)}to{transform:translate(3%,-3%) rotate(6deg)}}
+.thing{position:absolute;z-index:1;border-radius:40px}
+.card{scroll-margin:20px;position:absolute;z-index:3;max-width:min(17.5vw,270px);width:max-content;padding:11px 17px 12px;border-radius:14px;background:#fffaf0f2;box-shadow:0 1px 0 #fff inset,0 10px 24px -10px #3a24187a,0 1px 3px #3a241833;transition:transform .2s,box-shadow .2s}
+.card strong{display:block;font:400 clamp(18px,1.5vw,23px)/1.18 Young,Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+.card span{display:inline-block;margin-top:4px;font-weight:750;font-size:15.5px;color:var(--red)}
+.card i{font-style:normal}
+.card:hover,.thing:hover+.card,.card:focus-visible{transform:translateY(-4px);box-shadow:0 1px 0 #fff inset,0 18px 30px -12px #3a241899}
+.card:hover span,.thing:hover+.card span{text-decoration:underline;text-underline-offset:3px}
+#s-fpv{left:36.667%;top:21.130%}#h-fpv{left:9.722%;top:20.621%;width:27.083%;height:7.062%}#s-rc{left:67.778%;top:32.034%}#h-rc{left:65.972%;top:25.141%;width:25.694%;height:6.497%}#s-robotics{left:35.694%;top:33.107%}#h-robotics{left:6.250%;top:33.333%;width:29.167%;height:7.627%}#s-ai-innovation-council{left:56.389%;top:38.588%}#h-ai-innovation-council{left:70.833%;top:37.006%;width:25.694%;height:9.605%}#s-theatre{left:33.194%;top:47.627%}#h-theatre{left:6.944%;top:44.633%;width:25.694%;height:8.192%}#s-speech-debate{left:55.278%;top:55.141%}#h-speech-debate{left:74.306%;top:49.435%;width:17.361%;height:8.475%}#s-blam{left:32.639%;top:55.085%}#h-blam{left:6.944%;top:55.085%;width:25.694%;height:8.192%}#s-roundup{left:55.278%;top:64.576%}#h-roundup{left:68.750%;top:62.147%;width:25.694%;height:6.780%}#s-racing{left:11.806%;top:74.407%}#h-racing{left:19.444%;top:69.774%;width:25.000%;height:4.237%}#s-aviation{left:60.417%;top:77.797%}#h-aviation{left:59.028%;top:71.469%;width:30.556%;height:6.497%}#s-cubesat{left:27.083%;top:89.266%}#h-cubesat{left:35.417%;top:82.486%;width:29.167%;height:9.322%}#m-drone{left:9.093%;top:20.056%;width:27.648%}#m-truck{left:64.996%;top:23.831%;width:26.953%}#m-plane{left:57.704%;top:71.328%;width:33.203%}#m-satellite{left:34.071%;top:81.85%;width:31.858%}
+#clubs{position:relative;padding:14px 0 30px}
+.wrap{width:min(1240px,90%);margin:auto}
+h2{font-size:clamp(36px,4.4vw,62px);line-height:1.05}
+.top{display:flex;align-items:end;justify-content:space-between;gap:16px;padding-bottom:18px}
+#count{font-weight:700}
+.find{display:flex;flex-wrap:wrap;gap:10px}
+.find input,.find select{min-height:52px;padding:0 16px;border:1.5px solid #a8987c;background:#fffdf6;border-radius:12px;min-width:0}
+.find input{flex:1 1 300px;font-size:17px}
+.group{position:relative}
+.scene{height:clamp(190px,20vw,330px);background:right bottom/auto 100% no-repeat;display:flex;align-items:center;margin-bottom:0}
+.scene h3{font-size:clamp(30px,3.6vw,52px);line-height:1.08;max-width:8.5em}
+.group:nth-child(even) .scene{background-position:left bottom}.group:nth-child(even) .scene .wrap{display:flex;justify-content:flex-end}
+.rows{columns:3;column-gap:36px}
+.found .scene{height:clamp(150px,17vw,250px);background-size:auto 150%;background-position:right 78%;-webkit-mask:linear-gradient(#0000,#000 16%,#000 82%,#0000);mask:linear-gradient(#0000,#000 16%,#000 82%,#0000)}
+.found .group:nth-child(even) .scene{background-position:left 78%}
+details{break-inside:avoid;border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:60px 1fr 18px;gap:12px;align-items:center;padding:5px 0;min-height:70px}
+summary::-webkit-details-marker{display:none}
+summary img{width:60px;height:60px;display:block;transition:transform .25s}
+summary:hover img{transform:rotate(-4deg) scale(1.06)}
+summary strong{display:block;font:400 18px/1.18 Young,Georgia,serif;letter-spacing:-.015em}
+summary span span{font-size:15px;color:#5f5242}
+summary:after{content:'+';font-size:25px;color:var(--red);line-height:1;text-align:center}
+details[open] summary:after{content:'−'}
+summary:hover strong,details[open] strong{color:var(--red)}
+.more{padding:0 0 16px 72px}.more p{max-width:62ch;margin-bottom:10px}
+.more a{font-weight:800;color:var(--red);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}
+#empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 0 40px}#empty img{width:min(330px,74vw);height:auto}
+#empty p{font:24px Young,Georgia,serif}#empty button{min-height:46px;padding:0 20px;border-radius:30px;border:1.5px solid var(--red);background:none;color:var(--red);font-weight:750;cursor:pointer}
+#door{position:relative;background:#e9dcc0}#door picture,#door picture img{display:block;width:100%;height:auto}
+#door .in{position:absolute;left:5.2%;top:33%;width:32%}
+#door h2{color:#2b1c26}
+.btn{display:inline-flex;align-items:center;min-height:54px;margin-top:18px;padding:0 28px;border-radius:30px;background:var(--red);color:#fff;font-weight:750;font-size:18px}.btn:hover{background:#7d1829}
+#door .arch{position:absolute;left:39%;top:18%;width:47%;height:60%}
+footer{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:16px;padding:0 max(20px,5.2%) clamp(14px,2.4vw,34px);font-weight:750;color:#7d1829}
+footer a{padding:10px 0}footer a:hover{text-decoration:underline}
+#walk{padding-top:72px}
+#flat{min-height:calc(100dvh - 72px);display:grid;place-content:center start;padding:40px max(24px,8vw);background:#e9dcc0 url(art/end.webp) 60% 62%/cover}#flat div{background:#fffaf0f2;border-radius:16px;padding:26px 30px;max-width:460px}#flat h2{font-size:36px;margin-bottom:8px}
+iframe{display:block;width:100%;height:calc(100dvh - 72px);border:0;background:#e9dcc0}
+@media(max-width:1000px){.rows{columns:2;column-gap:28px}.card{padding:7px 12px 8px;border-radius:12px;max-width:19vw}.card strong{font-size:17px}.card span{margin-top:1px;font-size:15px}}
+@media(max-width:640px){
+#sites{margin-top:0;background:linear-gradient(#fbf4e6 10%,#cfd3a4 17%,#c9cf9d 34%,#d3d6b0 48%,#e3cf9c 58%,#e9b08a 70%,#7c6c93 78%,#3c4473 84%,#343d6b 91%,#ecd2bd 96%,#fdf7eb)}
+h1{left:5.6%;top:16vw;width:88%;font-size:clamp(34px,11.4vw,92px);line-height:1.03}
+.card{max-width:41vw;padding:9px 13px 10px;border-radius:13px}.card strong{font-size:clamp(16px,4.5vw,28px);line-height:1.14}.card span{font-size:clamp(15px,3.9vw,20px)}
+#s-fpv{left:6.154%;top:24.908%}#h-fpv{left:2.564%;top:19.787%;width:44.872%;height:4.656%}#s-rc{left:57.692%;top:31.057%}#h-rc{left:52.564%;top:24.927%;width:44.872%;height:4.656%}#s-robotics{left:3.846%;top:36.663%}#h-robotics{left:2.564%;top:31.426%;width:44.872%;height:5.044%}#s-ai-innovation-council{left:53.333%;top:42.541%}#h-ai-innovation-council{left:52.564%;top:35.015%;width:44.872%;height:7.177%}#s-theatre{left:7.692%;top:49.001%}#h-theatre{left:5.128%;top:42.483%;width:41.026%;height:6.014%}#s-speech-debate{left:55.128%;top:54.297%}#h-speech-debate{left:57.692%;top:47.430%;width:41.026%;height:6.596%}#s-blam{left:6.667%;top:59.476%}#h-blam{left:2.564%;top:53.734%;width:44.872%;height:5.238%}#s-roundup{left:53.846%;top:65.354%}#h-roundup{left:52.564%;top:60.427%;width:44.872%;height:4.656%}#s-racing{left:5.641%;top:71.193%}#h-racing{left:5.128%;top:67.119%;width:43.590%;height:3.686%}#s-aviation{left:55.641%;top:75.790%}#h-aviation{left:51.282%;top:70.514%;width:47.436%;height:4.462%}#s-cubesat{left:19.231%;top:89.331%}#h-cubesat{left:17.949%;top:81.765%;width:64.103%;height:8.147%}#m-drone{left:1.674%;top:19.444%;width:46.908%}#m-truck{left:51.637%;top:24.539%;width:46.983%}#m-plane{left:49.789%;top:70.651%;width:50.679%}#m-satellite{left:15.008%;top:81.623%;width:69.985%}
 }
-@media(prefers-reduced-motion:reduce){.club img{transition:none}.club:hover img,.club:focus-visible img{transform:none}}
+@media(max-width:640px){
+header{height:58px;padding:0 14px;gap:8px}:root{scroll-padding-top:68px}
+.brand span{display:none}.brand svg{height:34px;width:27px}
+nav{font-size:15.5px;gap:18px}#goWalk{padding:8px 12px}
+.wrap{width:91%}.rows{columns:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:14px}details[open]{grid-column:1/-1}summary{grid-template-columns:46px 1fr;gap:9px;min-height:74px}summary:after{content:none!important}summary img{width:46px;height:46px}summary strong{font-size:16px;overflow-wrap:anywhere}summary span span{font-size:14px;line-height:1.25;display:block}
+.scene,.found .scene{height:calc(55vw + 30px);align-items:flex-start;background-size:100% auto!important;background-position:center bottom!important;margin-bottom:0;padding-top:20px}
+.found .scene{height:calc(55vw + 16px);padding-top:6px;-webkit-mask:none;mask:none}
+.group .scene .wrap{display:block!important;margin:0 auto}.scene h3{font-size:30px;max-width:none}
+.find select{flex:1 1 130px}
+.more{padding-left:0}
+#door .in{top:27%;left:6%;width:88%;display:none}#door .in.p{display:block;top:81%}
+#door h2{font-size:38px}.btn{margin-top:12px}
+#door .arch{left:14%;width:72%;top:33%;height:38%}
+#walk{padding-top:58px}iframe{height:calc(100dvh - 58px)}
+}
+@media(max-width:374px){nav{gap:12px;font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){.mv img{animation:none}*{transition:none!important}}
 </style>
-<header><div class="wrap">
-<a class="brand" href="#sites"><svg width="35" height="44" viewBox="0 0 36 48" aria-hidden="true"><path fill="currentColor" d="M17 0h2v3h3v2h-3v3q7 2 7 10h3v3h-2v9h3v3h-2v11h6v3H2v-3h6V33H6v-3h3v-9H7v-3h3q0-8 7-10Z"/><path fill="#fcf6e9" d="M13 29v-5a2 2 0 0 1 4 0v5zm6 0v-5a2 2 0 0 1 4 0v5zm-5 15v-6a4 4 0 0 1 8 0v6z"/></svg>Brophy Clubs</a>
-<nav aria-label="Directory"><a href="#sites">Websites</a><a href="#clubs">All clubs</a><a href="#walk" id="goWalk">Walk Around</a></nav>
-</div></header>
-<main class="wrap" id="directory">
-<section id="sites"><div class="head"><div><h1>Club websites</h1></div></div>
-<div id="rooms"></div></section>
-<section id="clubs"><div class="head"><div><h2>All clubs</h2></div><span id="count" role="status"></span></div>
-<div class="find"><input type="search" id="query" placeholder="Search by club, interest or room" aria-label="Search clubs"><select id="category" aria-label="Category"><option value="">All categories</option></select><select id="period" aria-label="Meeting period"><option value="">All periods</option></select></div>
-<div id="list"></div><p hidden id="empty">No matching clubs.</p>
+<header id="bar">
+<a class="brand" href="#sites" aria-label="Brophy Clubs"><svg width="32" height="42" viewBox="0 0 36 48" aria-hidden="true"><path fill="currentColor" d="M17 0h2v3h3v2h-3v3q7 2 7 10h3v3h-2v9h3v3h-2v11h6v3H2v-3h6V33H6v-3h3v-9H7v-3h3q0-8 7-10Z"/><path fill="#fcf6e9" d="M13 29v-5a2 2 0 0 1 4 0v5zm6 0v-5a2 2 0 0 1 4 0v5zm-5 15v-6a4 4 0 0 1 8 0v6z"/></svg><span>Brophy Clubs</span></a>
+<nav aria-label="Main"><a href="#sites">Websites</a><a href="#clubs">All clubs</a><a href="#walk" id="goWalk">Walk Around</a></nav>
+</header>
+<main id="directory">
+<section id="sites" aria-label="Club websites">
+<picture><source media="(max-width:640px)" srcset="art/land-p0.webp" width="1326" height="1768"><img src="art/land-d0.webp" width="2304" height="1152" alt="" fetchpriority="high"></picture><picture><source media="(max-width:640px)" srcset="art/land-p1.webp" width="1326" height="1768"><img src="art/land-d1.webp" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="art/land-p2.webp" width="1326" height="1768"><img src="art/land-d2.webp" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="art/land-p3.webp" width="1326" height="1768"><img src="art/land-d3.webp" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="art/land-p4.webp" width="1326" height="1691"><img src="art/land-d4.webp" width="2304" height="1056" alt="" loading="lazy" decoding="async"></picture>
+<h1>Brophy Clubs and Activities</h1>
+<picture class="mv" id="m-drone"><source media="(max-width:640px)" srcset="art/drone-p.webp" width="622" height="468"><img src="art/drone-d.webp" width="637" height="480" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-truck"><source media="(max-width:640px)" srcset="art/truck-p.webp" width="623" height="425"><img src="art/truck-d.webp" width="621" height="423" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-plane"><source media="(max-width:640px)" srcset="art/plane-p.webp" width="672" height="350"><img src="art/plane-d.webp" width="765" height="400" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-satellite"><source media="(max-width:640px)" srcset="art/satellite-p.webp" width="928" height="739"><img src="art/satellite-d.webp" width="734" height="584" alt="" loading="lazy" decoding="async"></picture>
+<ul>
+<li><a class="thing" id="h-fpv" href="https://elmagoct.github.io/brophy-fpv-club/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-fpv" href="https://elmagoct.github.io/brophy-fpv-club/" target="_blank" rel="noopener noreferrer"><strong>FPV Drone Photography</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-rc" href="https://elmagoct.github.io/brophy-rc-club/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-rc" href="https://elmagoct.github.io/brophy-rc-club/" target="_blank" rel="noopener noreferrer"><strong>Radio Control (RC) Club</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-robotics" href="https://sites.google.com/brophyprep.org/broncobots/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-robotics" href="https://sites.google.com/brophyprep.org/broncobots/" target="_blank" rel="noopener noreferrer"><strong>Broncobotics</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-ai-innovation-council" href="https://brophyprep.club/ai-innovation-council/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-ai-innovation-council" href="https://brophyprep.club/ai-innovation-council/" target="_blank" rel="noopener noreferrer"><strong>AI Innovation Council</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-theatre" href="https://sites.google.com/brophyprep.org/brophy-theatre" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-theatre" href="https://sites.google.com/brophyprep.org/brophy-theatre" target="_blank" rel="noopener noreferrer"><strong>Brophy Theatre</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-speech-debate" href="https://sites.google.com/brophyprep.org/bcp-xcp-forensics" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-speech-debate" href="https://sites.google.com/brophyprep.org/bcp-xcp-forensics" target="_blank" rel="noopener noreferrer"><strong>Brophy Speech and Debate</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-blam" href="https://sites.google.com/brophyprep.org/blam" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-blam" href="https://sites.google.com/brophyprep.org/blam" target="_blank" rel="noopener noreferrer"><strong>Brophy Literary &#38; Arts Magazine</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-roundup" href="https://roundup.brophyprep.org/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-roundup" href="https://roundup.brophyprep.org/" target="_blank" rel="noopener noreferrer"><strong>The Roundup</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-racing" href="https://www.brophyracing.club/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-racing" href="https://www.brophyracing.club/" target="_blank" rel="noopener noreferrer"><strong>Brophy Racing Club</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-aviation" href="https://elmagoct.github.io/brophy-aviators/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-aviation" href="https://elmagoct.github.io/brophy-aviators/" target="_blank" rel="noopener noreferrer"><strong>Brophy Aviators</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-cubesat" href="https://sites.google.com/brophybroncos.org/brophycubesat" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-cubesat" href="https://sites.google.com/brophybroncos.org/brophycubesat" target="_blank" rel="noopener noreferrer"><strong>CubeSat</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+</ul>
 </section>
-<footer><a href="#sites">Back to websites ↑</a><a href="https://my.brophyprep.club/manage/">Manage a site ↗</a></footer>
+<section id="clubs">
+<div class="wrap"><div class="top"><h2>All clubs</h2><span id="count" role="status"></span></div>
+<div class="find"><input type="search" id="query" placeholder="Search by club, interest or room" aria-label="Search clubs"><select id="category" aria-label="Category"><option value="">All categories</option></select><select id="period" aria-label="Meeting period"><option value="">All periods</option></select></div></div>
+<div id="list"></div>
+<div id="empty" hidden><img src="art/empty.webp" width="560" height="400" alt="" loading="lazy"><p>No matching clubs.</p><button type="button" id="clear">Clear search</button></div>
+</section>
+<section id="door" aria-label="Walk Around">
+<picture><source media="(max-width:640px)" srcset="art/endp.webp" width="1092" height="2464"><img src="art/end.webp" width="2304" height="2064" alt="" loading="lazy" decoding="async"></picture>
+<a class="arch" href="#walk" tabindex="-1" aria-hidden="true"></a>
+<div class="in p"><h2>Walk around</h2><a class="btn" href="#walk">Walk the arcade</a></div>
+<footer><a href="#sites">Back to the top ↑</a><a href="https://my.brophyprep.club/manage/">Manage a site ↗</a></footer>
+</section>
 </main>
 <div id="walk" hidden></div>
+<template id="noWalk"><div id="flat"><div><h2>Walk around</h2><p>The 3D arcade can't run on this device. Every club is still in the list.</p><a class="btn" href="#clubs">See all clubs</a></div></div></template>
 <script src="directory.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const rows=[...clubs].sort((a,b)=>a.name.localeCompare(b.name));
 const link=k=>'href="'+esc(k.url)+'" target="_blank" rel="noopener noreferrer"';
-$('rooms').innerHTML=order.map((slug,i)=>{
- const k=clubs.find(c=>c.slug===slug);
- return '<a class="club" '+link(k)+'><img alt="" width="360" height="215" '+(i>2?'loading="lazy"':'')+' src="'+slug+'.svg"><div class="link"><h3>'+esc(k.name)+'</h3><span class="visit">Visit site <b aria-hidden="true">↗</b></span></div></a>';
-}).join('');
-for(const [id,field] of [['category','cat'],['period','per']]){
- for(const v of [...new Set(rows.map(k=>k[field]).filter(Boolean))].sort())$(id).add(new Option(v,v));
-}
-$('list').innerHTML=rows.map(k=>'<details><summary><strong>'+esc(k.name)+'</strong><span>'+esc(k.cat)+'</span><span>'+esc([k.per,k.room].filter(Boolean).join(' · ')||'Ask the moderator')+'</span></summary><p>'+esc(k.blurb)+'</p>'+(k.mod?'<p>Moderator · '+esc(k.mod)+'</p>':'')+(k.url?'<a '+link(k)+'>Visit '+esc(k.name)+' ↗</a>':'')+'</details>').join('');
-const search=rows.map(k=>[k.name,k.blurb,k.room,k.mod,k.cat,k.slug].join(' ').toLowerCase());
+// the clubs, grouped under a painted scene for each category; the scenes alternate sides
+const cats=[['Arts & media','arts'],['Sports & outdoors','sports'],['STEM & build','stem'],['Games & hobbies','games'],['Service & justice','service'],['Business & civics','business'],['Culture & faith','culture']];
+const rows=[...clubs].sort((a,b)=>a.name.localeCompare(b.name));
+const row=k=>'<details data-slug="'+k.slug+'"><summary><img src="art/sym/'+k.slug+'.webp" width="60" height="60" alt="" loading="lazy" decoding="async"><span><strong>'+esc(k.name)+'</strong><span>'+esc([k.per,k.room].filter(Boolean).join(' · ')||'Ask the moderator')+'</span></span></summary><div class="more"><p>'+esc(k.blurb)+'</p>'+(k.mod?'<p>Moderator: '+esc(k.mod)+'</p>':'')+(k.url?'<a '+link(k)+'>Visit '+esc(k.name)+' ↗</a>':'')+'</div></details>';
+$('list').innerHTML=cats.map(([c,a])=>'<div class="group" data-cat="'+esc(c)+'"><div class="scene" data-art="'+a+'"><div class="wrap"><h3>'+esc(c)+'</h3></div></div><div class="wrap rows">'+rows.filter(k=>k.cat===c).map(row).join('')+'</div></div>').join('');
+for(const [id,field] of [['category','cat'],['period','per']])for(const v of [...new Set(rows.map(k=>k[field]).filter(Boolean))].sort())$(id).add(new Option(v,v));
+const text=Object.fromEntries(rows.map(k=>[k.slug,[k.name,k.blurb,k.room,k.mod,k.cat,k.slug].join(' ').toLowerCase()]));
+const info=Object.fromEntries(rows.map(k=>[k.slug,k]));
+const groups=[...document.querySelectorAll('.group')];
 function filter(){
- const q=$('query').value.trim().toLowerCase(),c=$('category').value,p=$('period').value;
+ const q=$('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean),c=$('category').value,p=$('period').value;
  let n=0;
- rows.forEach((k,i)=>{
-  const matches=(!c||c===k.cat)&&(!p||p===k.per)&&search[i].includes(q);
-  $('list').children[i].hidden=!matches;
-  if(matches)n++;
- });
- $('count').textContent=n+' / '+rows.length;
+ for(const g of groups){
+  let some=0;
+  for(const d of g.lastElementChild.children){
+   const k=info[d.dataset.slug],ok=(!c||c===k.cat)&&(!p||p===k.per)&&q.every(w=>text[k.slug].includes(w));
+   d.hidden=!ok;some+=ok;
+  }
+  g.hidden=!some;n+=some;
+ }
+ $('list').classList.toggle('found',!!(q.length||c||p));
+ $('count').textContent=n===rows.length?n+' clubs':n+' of '+rows.length;
  $('empty').hidden=!!n;
 }
 for(const id of ['query','category','period'])$(id).oninput=filter;
+$('clear').onclick=()=>{for(const id of ['query','category','period'])$(id).value='';filter();$('query').focus()};
 filter();
-function route(){
- const tab=['#walk','#clubs'].includes(location.hash)?location.hash:'#sites';
- const walk=tab==='#walk';
- $('directory').hidden=walk;
- $('walk').hidden=!walk;
+// category paintings load as they come near; the moving pieces only move while they are on screen
+const near=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const s=e.target;s.style.backgroundImage='url(art/'+s.dataset.art+(innerWidth>640?'-d':'-p')+'.webp)';near.unobserve(s)}},{rootMargin:'900px 0px'});
+document.querySelectorAll('.scene').forEach(s=>near.observe(s));
+const moving=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('go',e.isIntersecting)));
+document.querySelectorAll('.mv').forEach(s=>moving.observe(s));
+// a card is only as wide as its longest line
+const fit=()=>{for(const s of document.querySelectorAll('.card strong')){s.style.width='';const r=document.createRange();r.selectNodeContents(s);s.style.width=Math.ceil(r.getBoundingClientRect().width+1)+'px'}};
+fit();document.fonts.ready.then(fit);addEventListener('resize',fit);
+const bar=()=>$('bar').classList.toggle('on',scrollY>30||!$('walk').hidden);
+addEventListener('scroll',bar,{passive:true});
+let was='',place=0;
+function route(first){
+ const tab=['#walk','#clubs'].includes(location.hash)?location.hash:'#sites',walk=tab==='#walk';
+ if(walk&&was!=='#walk')place=scrollY;
+ $('directory').hidden=walk;$('walk').hidden=!walk;
  if(walk&&!$('walk').firstChild){
-  const frame=document.createElement('iframe');
-  frame.title='Walk around the Brophy arcade';
-  frame.src='./walk/';
-  $('walk').append(frame);
+  const f=document.createElement('iframe');
+  f.title='Walk around the Brophy arcade';f.src='./walk/';f.onload=()=>f.contentWindow.focus();
+  $('walk').append(f);
  }else if(!walk)$('walk').replaceChildren();
- for(const a of document.querySelectorAll('nav a')) a.hash===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
- if(tab==='#clubs')$('clubs').scrollIntoView();else scrollTo(0,0);
+ mark(tab);
+ if(tab==='#clubs')$('clubs').scrollIntoView();else if(walk||first!==true||was)scrollTo(0,0);
+ was=tab;bar();
 }
-window.addEventListener('hashchange',route);
-route();
+function mark(tab){for(const a of document.querySelectorAll('nav a'))a.hash===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+let half=null;function here(){if(!$('walk').hidden){half=null;return}const d=$('clubs').getBoundingClientRect().top<innerHeight*.4;if(d!==half){half=d;mark(d?'#clubs':'#sites')}}
+addEventListener('scroll',here,{passive:true});
+// called by the walk when 3D can't start here
+window.walkFailed=()=>{if(!$('walk').hidden)$('walk').replaceChildren($('noWalk').content.cloneNode(true))};
+addEventListener('hashchange',route);
+// pressing a tab you are already on still takes you there
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();route()}});
+route(true);
 </script></html>
