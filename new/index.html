@@ -1,11 +1,14 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#fdf7eb"><title>Brophy Clubs and Activities</title>
-<link rel="preload" href="young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#fdf7eb"><title>Brophy Clubs and Activities · brophyprep.club</title>
+<meta name="description" content="Every club at Brophy College Preparatory: what it does, when and where it meets, and its website."><link rel="canonical" href="https://brophyprep.club/">
+<script>/* sections that live on the club-site page keep their old addresses */
+(()=>{const q=new URLSearchParams(location.search);if(q.get("claim"))location.replace("/classic"+location.search+"#start");else if(["#start","#how","#manage","#intramurals"].includes(location.hash))location.replace("/classic"+location.search+location.hash);else if(location.hash==="#all")history.replaceState(null,"",location.pathname+location.search+"#clubs")})()</script>
+<link rel="preload" href="/new/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Figtree;src:url(figtree-latin-wght-normal.woff2);font-weight:300 900;font-display:swap}
-@font-face{font-family:Young;src:url(young-serif-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Figtree;src:url(/new/figtree-latin-wght-normal.woff2);font-weight:300 900;font-display:swap}
+@font-face{font-family:Young;src:url(/new/young-serif-latin-400-normal.woff2);font-display:swap}
 *{box-sizing:border-box}
 :root{--paper:#fdf7eb;--ink:#252730;--red:#982236;--rule:#dccfb8;scroll-padding-top:84px}
 html{background:var(--paper)}
@@ -69,6 +72,7 @@ summary:after{content:'+';font-size:25px;color:var(--red);line-height:1;text-ali
 details[open] summary:after{content:'−'}
 summary:hover strong,details[open] strong{color:var(--red)}
 .more{padding:0 0 16px 72px}.more p{max-width:62ch;margin-bottom:10px}
+#note{position:fixed;left:50%;bottom:22px;z-index:8;width:min(440px,calc(100vw - 28px));background:#fffaf0;border-radius:16px;padding:16px 46px 16px 20px;box-shadow:0 0 0 1px var(--rule),0 24px 50px -20px #3a2418aa;transform:translateX(-50%)}#note b{display:block;font:400 20px/1.2 Young,Georgia,serif;margin-bottom:4px}#note div{display:flex;align-items:center;gap:20px;margin-top:12px}#note .btn{margin:0;min-height:44px;padding:0 20px;font-size:16px}#note button{background:none;border:0;font-weight:750;min-height:44px;cursor:pointer;padding:0 4px}#note .x{position:absolute;top:6px;right:8px;width:40px;font-size:24px;line-height:1}
 .more a{font-weight:800;color:var(--red);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}
 #empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 0 40px}#empty img{width:min(330px,74vw);height:auto}
 #empty p{font:24px Young,Georgia,serif}#empty button{min-height:46px;padding:0 20px;border-radius:30px;border:1.5px solid var(--red);background:none;color:var(--red);font-weight:750;cursor:pointer}
@@ -78,9 +82,9 @@ summary:hover strong,details[open] strong{color:var(--red)}
 .btn{display:inline-flex;align-items:center;min-height:54px;margin-top:18px;padding:0 28px;border-radius:30px;background:var(--red);color:#fff;font-weight:750;font-size:18px}.btn:hover{background:#7d1829}
 #door .arch{position:absolute;left:39%;top:18%;width:47%;height:60%}
 footer{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:16px;padding:0 max(20px,5.2%) clamp(14px,2.4vw,34px);font-weight:750;color:#7d1829}
-footer a{padding:10px 0}footer a:hover{text-decoration:underline}
+footer span{display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:26px}footer a{padding:10px 0}footer a:hover{text-decoration:underline}
 #walk{padding-top:72px}
-#flat{min-height:calc(100dvh - 72px);display:grid;place-content:center start;padding:40px max(24px,8vw);background:#e9dcc0 url(art/end.webp) 60% 62%/cover}#flat div{background:#fffaf0f2;border-radius:16px;padding:26px 30px;max-width:460px}#flat h2{font-size:36px;margin-bottom:8px}
+#flat{min-height:calc(100dvh - 72px);display:grid;place-content:center start;padding:40px max(24px,8vw);background:#e9dcc0 url(/new/art/end.webp) 60% 62%/cover}#flat div{background:#fffaf0f2;border-radius:16px;padding:26px 30px;max-width:460px}#flat h2{font-size:36px;margin-bottom:8px}
 iframe{display:block;width:100%;height:calc(100dvh - 72px);border:0;background:#e9dcc0}
 @media(max-width:1000px){.rows{columns:2;column-gap:28px}.card{padding:7px 12px 8px;border-radius:12px;max-width:19vw}.card strong{font-size:17px}.card span{margin-top:1px;font-size:15px}}
 @media(max-width:640px){
@@ -89,6 +93,7 @@ h1{left:5.6%;top:16vw;width:88%;font-size:clamp(34px,11.4vw,92px);line-height:1.
 .card{max-width:41vw;padding:9px 13px 10px;border-radius:13px}.card strong{font-size:clamp(16px,4.5vw,28px);line-height:1.14}.card span{font-size:clamp(15px,3.9vw,20px)}
 #s-fpv{left:6.154%;top:24.908%}#h-fpv{left:2.564%;top:19.787%;width:44.872%;height:4.656%}#s-rc{left:57.692%;top:31.057%}#h-rc{left:52.564%;top:24.927%;width:44.872%;height:4.656%}#s-robotics{left:3.846%;top:36.663%}#h-robotics{left:2.564%;top:31.426%;width:44.872%;height:5.044%}#s-ai-innovation-council{left:53.333%;top:42.541%}#h-ai-innovation-council{left:52.564%;top:35.015%;width:44.872%;height:7.177%}#s-theatre{left:7.692%;top:49.001%}#h-theatre{left:5.128%;top:42.483%;width:41.026%;height:6.014%}#s-speech-debate{left:55.128%;top:54.297%}#h-speech-debate{left:57.692%;top:47.430%;width:41.026%;height:6.596%}#s-blam{left:6.667%;top:59.476%}#h-blam{left:2.564%;top:53.734%;width:44.872%;height:5.238%}#s-roundup{left:53.846%;top:65.354%}#h-roundup{left:52.564%;top:60.427%;width:44.872%;height:4.656%}#s-racing{left:5.641%;top:71.193%}#h-racing{left:5.128%;top:67.119%;width:43.590%;height:3.686%}#s-aviation{left:55.641%;top:75.790%}#h-aviation{left:51.282%;top:70.514%;width:47.436%;height:4.462%}#s-cubesat{left:19.231%;top:89.331%}#h-cubesat{left:17.949%;top:81.765%;width:64.103%;height:8.147%}#m-drone{left:1.674%;top:19.444%;width:46.908%}#m-truck{left:51.637%;top:24.539%;width:46.983%}#m-plane{left:49.789%;top:70.651%;width:50.679%}#m-satellite{left:15.008%;top:81.623%;width:69.985%}
 }
+@media(max-width:760px){nav .acct{display:none}}
 @media(max-width:640px){
 header{height:58px;padding:0 14px;gap:8px}:root{scroll-padding-top:68px}
 .brand span{display:none}.brand svg{height:34px;width:27px}
@@ -99,23 +104,23 @@ nav{font-size:15.5px;gap:18px}#goWalk{padding:8px 12px}
 .group .scene .wrap{display:block!important;margin:0 auto}.scene h3{font-size:30px;max-width:none}
 .find select{flex:1 1 130px}
 .more{padding-left:0}
-#door .in{top:27%;left:6%;width:88%;display:none}#door .in.p{display:block;top:81%}
+#door .in{top:27%;left:6%;width:88%;display:none}#door .in.p{display:block;top:81%;z-index:1}
 #door h2{font-size:38px}.btn{margin-top:12px}
 #door .arch{left:14%;width:72%;top:33%;height:38%}
-#walk{padding-top:58px}iframe{height:calc(100dvh - 58px)}
+#door{margin-bottom:158px}footer{display:block;text-align:center;top:calc(100% - 40px);bottom:auto;height:198px;padding:34px 16px 0;background:linear-gradient(transparent,#ecdebe 40px)}footer span{justify-content:center;column-gap:22px}#note{padding:14px 44px 12px 18px;bottom:14px;font-size:15.5px;line-height:1.4}#note b{font-size:17px}#note div{margin-top:8px;gap:12px}#note .btn{padding:0 16px;font-size:15px;white-space:nowrap}#note button{white-space:nowrap}#walk{padding-top:58px}iframe{height:calc(100dvh - 58px)}
 }
 @media(max-width:374px){nav{gap:12px;font-size:14.5px}}
 @media(prefers-reduced-motion:reduce){.mv img{animation:none}*{transition:none!important}}
 </style>
 <header id="bar">
 <a class="brand" href="#sites" aria-label="Brophy Clubs"><svg width="32" height="42" viewBox="0 0 36 48" aria-hidden="true"><path fill="currentColor" d="M17 0h2v3h3v2h-3v3q7 2 7 10h3v3h-2v9h3v3h-2v11h6v3H2v-3h6V33H6v-3h3v-9H7v-3h3q0-8 7-10Z"/><path fill="#fcf6e9" d="M13 29v-5a2 2 0 0 1 4 0v5zm6 0v-5a2 2 0 0 1 4 0v5zm-5 15v-6a4 4 0 0 1 8 0v6z"/></svg><span>Brophy Clubs</span></a>
-<nav aria-label="Main"><a href="#sites">Websites</a><a href="#clubs">All clubs</a><a href="#walk" id="goWalk">Walk Around</a></nav>
+<nav aria-label="Main"><a href="#sites">Websites</a><a href="#clubs">All clubs</a><a href="#walk" id="goWalk">Walk Around</a><a class="acct" href="https://my.brophyprep.club/manage/">Sign in</a></nav>
 </header>
 <main id="directory">
 <section id="sites" aria-label="Club websites">
-<picture><source media="(max-width:640px)" srcset="art/land-p0.webp" width="1326" height="1768"><img src="art/land-d0.webp" width="2304" height="1152" alt="" fetchpriority="high"></picture><picture><source media="(max-width:640px)" srcset="art/land-p1.webp" width="1326" height="1768"><img src="art/land-d1.webp" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="art/land-p2.webp" width="1326" height="1768"><img src="art/land-d2.webp" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="art/land-p3.webp" width="1326" height="1768"><img src="art/land-d3.webp" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="art/land-p4.webp" width="1326" height="1691"><img src="art/land-d4.webp" width="2304" height="1056" alt="" loading="lazy" decoding="async"></picture>
+<picture><source media="(max-width:640px)" srcset="/new/art/land-p0.webp?v=54315f" width="1326" height="1768"><img src="/new/art/land-d0.webp?v=8a5215" width="2304" height="1152" alt="" fetchpriority="high"></picture><picture><source media="(max-width:640px)" srcset="/new/art/land-p1.webp?v=07e81a" width="1326" height="1768"><img src="/new/art/land-d1.webp?v=2119b7" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="/new/art/land-p2.webp?v=4515f1" width="1326" height="1768"><img src="/new/art/land-d2.webp?v=a0bcfd" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="/new/art/land-p3.webp?v=4f47a2" width="1326" height="1768"><img src="/new/art/land-d3.webp?v=b93b19" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="/new/art/land-p4.webp?v=e223bc" width="1326" height="1691"><img src="/new/art/land-d4.webp?v=edbb98" width="2304" height="1056" alt="" loading="lazy" decoding="async"></picture>
 <h1>Brophy Clubs and Activities</h1>
-<picture class="mv" id="m-drone"><source media="(max-width:640px)" srcset="art/drone-p.webp" width="622" height="468"><img src="art/drone-d.webp" width="637" height="480" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-truck"><source media="(max-width:640px)" srcset="art/truck-p.webp" width="623" height="425"><img src="art/truck-d.webp" width="621" height="423" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-plane"><source media="(max-width:640px)" srcset="art/plane-p.webp" width="672" height="350"><img src="art/plane-d.webp" width="765" height="400" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-satellite"><source media="(max-width:640px)" srcset="art/satellite-p.webp" width="928" height="739"><img src="art/satellite-d.webp" width="734" height="584" alt="" loading="lazy" decoding="async"></picture>
+<picture class="mv" id="m-drone"><source media="(max-width:640px)" srcset="/new/art/drone-p.webp?v=2ba846" width="622" height="468"><img src="/new/art/drone-d.webp?v=a50b75" width="637" height="480" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-truck"><source media="(max-width:640px)" srcset="/new/art/truck-p.webp?v=70153d" width="623" height="425"><img src="/new/art/truck-d.webp?v=5bcad0" width="621" height="423" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-plane"><source media="(max-width:640px)" srcset="/new/art/plane-p.webp?v=db2963" width="672" height="350"><img src="/new/art/plane-d.webp?v=f790d3" width="765" height="400" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-satellite"><source media="(max-width:640px)" srcset="/new/art/satellite-p.webp?v=86bd15" width="928" height="739"><img src="/new/art/satellite-d.webp?v=9ef045" width="734" height="584" alt="" loading="lazy" decoding="async"></picture>
 <ul>
 <li><a class="thing" id="h-fpv" href="https://elmagoct.github.io/brophy-fpv-club/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-fpv" href="https://elmagoct.github.io/brophy-fpv-club/" target="_blank" rel="noopener noreferrer"><strong>FPV Drone Photography</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
 <li><a class="thing" id="h-rc" href="https://elmagoct.github.io/brophy-rc-club/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-rc" href="https://elmagoct.github.io/brophy-rc-club/" target="_blank" rel="noopener noreferrer"><strong>Radio Control (RC) Club</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
@@ -134,18 +139,19 @@ nav{font-size:15.5px;gap:18px}#goWalk{padding:8px 12px}
 <div class="wrap"><div class="top"><h2>All clubs</h2><span id="count" role="status"></span></div>
 <div class="find"><input type="search" id="query" placeholder="Search by club, interest or room" aria-label="Search clubs"><select id="category" aria-label="Category"><option value="">All categories</option></select><select id="period" aria-label="Meeting period"><option value="">All periods</option></select></div></div>
 <div id="list"></div>
-<div id="empty" hidden><img src="art/empty.webp" width="560" height="400" alt="" loading="lazy"><p>No matching clubs.</p><button type="button" id="clear">Clear search</button></div>
+<div id="empty" hidden><img src="/new/art/empty.webp" width="560" height="400" alt="" loading="lazy"><p>No matching clubs.</p><button type="button" id="clear">Clear search</button></div>
 </section>
 <section id="door" aria-label="Walk Around">
-<picture><source media="(max-width:640px)" srcset="art/endp.webp" width="1092" height="2464"><img src="art/end.webp" width="2304" height="2064" alt="" loading="lazy" decoding="async"></picture>
+<picture><source media="(max-width:640px)" srcset="/new/art/endp.webp" width="1092" height="2464"><img src="/new/art/end.webp" width="2304" height="2064" alt="" loading="lazy" decoding="async"></picture>
 <a class="arch" href="#walk" tabindex="-1" aria-hidden="true"></a>
 <div class="in p"><h2>Walk around</h2><a class="btn" href="#walk">Walk the arcade</a></div>
-<footer><a href="#sites">Back to the top ↑</a><a href="https://my.brophyprep.club/manage/">Manage a site ↗</a></footer>
+<footer><a href="#sites">Back to the top ↑</a><span><a href="/classic#start">Start a club site</a><a class="acct" href="https://my.brophyprep.club/manage/">Sign in</a><a href="/classic#intramurals">Intramurals</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span></footer>
 </section>
 </main>
 <div id="walk" hidden></div>
+<aside id="note" aria-label="Site notice" hidden><b>This site is new and still being built.</b>Some things may change. Club leaders, you're welcome to add your club's website now.<div><a class="btn" href="/classic#start">Add your club's site</a><button type="button" data-x>Got it</button></div><button class="x" type="button" data-x aria-label="Close this notice">&times;</button></aside>
 <template id="noWalk"><div id="flat"><div><h2>Walk around</h2><p>The 3D arcade can't run on this device. Every club is still in the list.</p><a class="btn" href="#clubs">See all clubs</a></div></div></template>
-<script src="directory.js"></script>
+<script src="/new/directory.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -153,7 +159,8 @@ const link=k=>'href="'+esc(k.url)+'" target="_blank" rel="noopener noreferrer"';
 // the clubs, grouped under a painted scene for each category; the scenes alternate sides
 const cats=[['Arts & media','arts'],['Sports & outdoors','sports'],['STEM & build','stem'],['Games & hobbies','games'],['Service & justice','service'],['Business & civics','business'],['Culture & faith','culture']];
 const rows=[...clubs].sort((a,b)=>a.name.localeCompare(b.name));
-const row=k=>'<details data-slug="'+k.slug+'"><summary><img src="art/sym/'+k.slug+'.webp" width="60" height="60" alt="" loading="lazy" decoding="async"><span><strong>'+esc(k.name)+'</strong><span>'+esc([k.per,k.room].filter(Boolean).join(' · ')||'Ask the moderator')+'</span></span></summary><div class="more"><p>'+esc(k.blurb)+'</p>'+(k.mod?'<p>Moderator: '+esc(k.mod)+'</p>':'')+(k.url?'<a '+link(k)+'>Visit '+esc(k.name)+' ↗</a>':'')+'</div></details>';
+const visit=k=>k.url?'<a '+link(k)+'>Visit '+esc(k.name)+' ↗</a>':'<a href="/classic?claim='+k.slug+'#start">Run this club? Set up its page</a>';
+const row=k=>'<details data-slug="'+k.slug+'"><summary><img src="/new/art/sym/'+k.slug+'.webp" width="60" height="60" alt="" loading="lazy" decoding="async"><span><strong>'+esc(k.name)+'</strong><span>'+esc([k.per,k.room].filter(Boolean).join(' · ')||'Ask the moderator')+'</span></span></summary><div class="more"><p>'+esc(k.blurb)+'</p>'+(k.mod?'<p>Moderator: '+esc(k.mod)+'</p>':'')+'<span class="go">'+visit(k)+'</span>'+'</div></details>';
 $('list').innerHTML=cats.map(([c,a])=>'<div class="group" data-cat="'+esc(c)+'"><div class="scene" data-art="'+a+'"><div class="wrap"><h3>'+esc(c)+'</h3></div></div><div class="wrap rows">'+rows.filter(k=>k.cat===c).map(row).join('')+'</div></div>').join('');
 for(const [id,field] of [['category','cat'],['period','per']])for(const v of [...new Set(rows.map(k=>k[field]).filter(Boolean))].sort())$(id).add(new Option(v,v));
 const text=Object.fromEntries(rows.map(k=>[k.slug,[k.name,k.blurb,k.room,k.mod,k.cat,k.slug].join(' ').toLowerCase()]));
@@ -178,7 +185,7 @@ for(const id of ['query','category','period'])$(id).oninput=filter;
 $('clear').onclick=()=>{for(const id of ['query','category','period'])$(id).value='';filter();$('query').focus()};
 filter();
 // category paintings load as they come near; the moving pieces only move while they are on screen
-const near=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const s=e.target;s.style.backgroundImage='url(art/'+s.dataset.art+(innerWidth>640?'-d':'-p')+'.webp)';near.unobserve(s)}},{rootMargin:'900px 0px'});
+const near=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const s=e.target;s.style.backgroundImage='url(/new/art/'+s.dataset.art+(innerWidth>640?'-d':'-p')+'.webp)';near.unobserve(s)}},{rootMargin:'900px 0px'});
 document.querySelectorAll('.scene').forEach(s=>near.observe(s));
 const moving=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('go',e.isIntersecting)));
 document.querySelectorAll('.mv').forEach(s=>moving.observe(s));
@@ -194,7 +201,7 @@ function route(first){
  $('directory').hidden=walk;$('walk').hidden=!walk;
  if(walk&&!$('walk').firstChild){
   const f=document.createElement('iframe');
-  f.title='Walk around the Brophy arcade';f.src='./walk/';f.onload=()=>f.contentWindow.focus();
+  f.title='Walk around the Brophy arcade';f.src='/new/walk/';f.onload=()=>f.contentWindow.focus();
   $('walk').append(f);
  }else if(!walk)$('walk').replaceChildren();
  mark(tab);
@@ -204,10 +211,23 @@ function route(first){
 function mark(tab){for(const a of document.querySelectorAll('nav a'))a.hash===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 let half=null;function here(){if(!$('walk').hidden){half=null;return}const d=$('clubs').getBoundingClientRect().top<innerHeight*.4;if(d!==half){half=d;mark(d?'#clubs':'#sites')}}
 addEventListener('scroll',here,{passive:true});
+// club sites open at their address here (brophyprep.club/fpv), and clubs approved since this page was made get their link
+const local=k=>{for(const a of document.querySelectorAll('#s-'+k.slug+',#h-'+k.slug)){a.href='/'+k.slug+'/';a.removeAttribute('target')}
+ const g=document.querySelector('details[data-slug="'+k.slug+'"] .go');if(g)g.innerHTML='<a href="/'+k.slug+'/">Visit '+esc(k.name)+'</a>'};
+(async()=>{try{const r=await fetch('/api/config');if(!r.ok)return;const c=await r.json();
+ if(c.mirror)for(const k of clubs)if(k.url||(c.live||[]).includes(k.slug))local(k);
+ if(!c.account)return;const w=await(await fetch(c.account+'/api/whoami',{credentials:'include'})).json();
+ if(w.user)for(const a of document.querySelectorAll('.acct'))a.textContent=['owner','admin'].includes(w.user.role)?'Admin':'My sites'}catch{}})();
+// the notice stays closed once someone has closed it
+try{if(localStorage.noteSeen!=='1')setTimeout(()=>$('note').hidden=!$('walk').hidden,700)}catch{}
+const shut=()=>{$('note').hidden=true;try{localStorage.noteSeen='1'}catch{}};
+$('note').onclick=e=>{if(e.target.closest('[data-x],a'))shut()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('note').hidden)shut()});
 // called by the walk when 3D can't start here
 window.walkFailed=()=>{if(!$('walk').hidden)$('walk').replaceChildren($('noWalk').content.cloneNode(true))};
 addEventListener('hashchange',route);
 // pressing a tab you are already on still takes you there
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();route()}});
 route(true);
+// brophyprep.club/?club=chess opens that club in the list
+{const s=new URLSearchParams(location.search).get('club'),d=s&&/^[a-z0-9-]+$/.test(s)&&document.querySelector('details[data-slug="'+s+'"]');if(d){d.open=true;const go=()=>d.scrollIntoView({block:'center'});go();addEventListener('load',go,{once:true})}}
 </script></html>

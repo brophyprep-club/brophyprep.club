@@ -1,289 +1,233 @@
 <!doctype html>
-<html lang="en" class="paper">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Brophy Clubs and Activities · brophyprep.club</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=13">
-<style>/* kept in the page itself so the paintings can never show up unstyled */
-#collage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}#collage i{position:absolute;display:block;opacity:0}#collage img{display:block;width:100%;height:auto}</style>
-<link rel="preload" as="image" href="img/art/wash.jpg?v=12">
-</head>
-<body>
-
-<div class="strip"><div class="wrap"><span>Brophy College Preparatory · Clubs</span><span class="hide-s">Pilot · Winter 2026–27</span></div></div>
-<header><div class="wrap">
-  <a class="mark" href="#top"><span class="seal">B</span>brophyprep<b>.club</b></a>
-  <nav><a href="#all">Clubs</a><a href="#intramurals">Intramurals</a><a href="#how">How it works</a><a href="#manage">How managing works</a><a href="#start">Start a site</a><a id="navmanage" class="navtab" hidden>My sites</a></nav>
-  <button class="btn" id="signin"><svg class="g" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.2 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.600z"/><path fill="#FBBC05" d="M10.4 28.7A14.500 14.500 0 0 1 9.5 24c0-1.600.3-3.200.8-4.700l-7.800-6.100A24 24 0 0 0 0 24c0 3.900.9 7.500 2.600 10.800l7.800-6.100z"/><path fill="#34A853" d="M24 48c6.200 0 11.500-2.100 15.300-5.600l-7.600-5.900c-2.100 1.400-4.800 2.300-7.700 2.300-6.400 0-11.800-4.100-13.600-9.800l-7.800 6.100C6.500 42.600 14.600 48 24 48z"/></svg>Sign in</button>
-</div></header>
-
-<div id="collage" aria-hidden="true"></div>
-<aside id="devnote" role="status" aria-label="Site notice">
-  <span class="tag">Early preview</span>
-  <p><b>This site is new and still being built.</b> Some things may change. Club leaders, you're welcome to add your club's website now.</p>
-  <div class="row"><a class="btn primary" href="#start">Add your club's site</a><button class="btn" type="button" data-x>Got it</button></div>
-  <button class="x" type="button" data-x aria-label="Close this notice">&times;</button>
-</aside>
-<script>(()=>{const n=document.getElementById("devnote"),shut=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),400)};
-setTimeout(()=>n.classList.add("on"),500);n.addEventListener("click",e=>{if(e.target.closest("[data-x],a"))shut()});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&n.isConnected)shut()})})()</script>
-<main id="top">
-<div class="wrap">
-  <div class="hero">
-    <h1>Brophy Clubs and Activities</h1>
-    <p class="lede">The home for all <b id="n1"></b> clubs at Brophy. Find one, see when and where it meets, and show up.</p>
-    <div class="herobtns"><a class="btn primary" href="#all">Browse all clubs</a><a class="btn" href="#start">Set up your club's page</a></div>
-  </div>
-  <div class="sechead" id="clubs"><h2 class="h2s">Clubs with their own site</h2><span class="note" id="n2"></span></div>
-  <div class="grid" id="grid"></div>
-</div>
-
-<section id="all"><div class="wrap">
-  <div class="kicker">Directory</div>
-  <h2>All <span id="n3"></span> clubs.</h2>
-  <div class="find">
-    <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="text" placeholder="Search by name, room or interest" aria-label="Search clubs"></div>
-    <div class="seg" id="per"><button aria-pressed="true" data-p="">Any period</button><button aria-pressed="false" data-p="C1">C1</button><button aria-pressed="false" data-p="C2">C2</button></div>
-  </div>
-  <div class="chips" id="chips" style="margin-top:12px"></div>
-  <div class="count note" id="count"></div>
-  <div class="dir" id="dir"></div>
-</div></section>
-
-<dialog id="dlg"><div id="dlgin"></div></dialog>
-
-
-<section id="intramurals"><div class="wrap">
-  <div class="kicker">Intramurals</div>
-  <h2>Play at lunch.</h2>
-  <p class="lede">Leagues and tournaments run by students, for anyone who wants to play.</p>
-  <div class="ways" style="margin-top:28px">
-    <div class="way"><h3 style="margin-top:0">Lunchtime basketball</h3><p>Student Council has run an intramural basketball league at lunch in Robson Gym, with one division open to everyone, teachers included, and one for underclassmen.</p><div class="who">As reported by <a href="https://roundup.brophyprep.org/14093/sports/student-council-launches-intramural-basketball-league/" target="_blank" rel="noopener">The Roundup</a></div></div>
-    <div class="way"><h3 style="margin-top:0">Spring 2027</h3><p>No schedule has been posted yet. When Student Council announces next semester's leagues, the dates and sign-ups go here.</p><div class="who">Not announced</div></div>
-    <div class="way"><h3 style="margin-top:0">Clubs that play</h3><p>Don't want to wait for a league? These clubs meet during club periods.</p><div class="chips" id="playclubs"></div></div>
-  </div>
-</div></section>
-
-<section id="how"><div class="wrap">
-  <div class="kicker">How it works</div>
-  <h2>Three ways to get a club page.</h2>
-  <p class="sub">Each one lives at <span class="mono">brophyprep.club/yourclub</span>.</p>
-  <div class="ways">
-    <div class="way"><div class="l">A</div><h3>Use a Google Site</h3><p>Build it in Google Sites like you already do, then paste the link. We copy it to your address here and keep the copy fresh.</p><div class="who">Easiest · no code · 10 minutes</div></div>
-    <div class="way"><div class="l">B</div><h3>Have AI build it</h3><p>We give you a starter repo. It holds the instructions, so any AI you hand it to builds a site that fits, with the link back home already in the footer.</p><div class="who">Best looking · a GitHub account</div></div>
-    <div class="way"><div class="l">C</div><h3>Bring your own</h3><p>Already have a site, or want to code one yourself? Keep your own repo and follow a one-page checklist.</p><div class="who">Full control · for people who code</div></div>
-  </div>
-  <div class="steps"><span>1 · Sign in with Google</span>→<span>2 · Send the form</span>→<span>3 · An admin approves the club</span>→<span>4 · Live</span>→<span>5 · Edit any time</span></div>
-</div></section>
-
-<section id="manage"><div class="wrap">
-  <div class="kicker">Signed in</div>
-  <h2>Run your own page.</h2>
-  <p class="sub">Teachers and student leaders manage their club after signing in with Google. Sign-in shares only your name and email. Site admins can edit any club's page. <span id="samplenote">Sample screens below.</span></p>
-  <div class="demo"><span class="note">View as</span>
-    <div class="seg" id="seg"><button aria-pressed="false" data-r="visitor">Visitor</button><button aria-pressed="true" data-r="leader">Club leader or teacher</button><button aria-pressed="false" data-r="admin">Admin</button><button aria-pressed="false" data-r="me" id="segme" hidden>You</button></div>
-  </div>
-  <div class="panel" id="panel"></div>
-</div></section>
-
-<section id="start"><div class="wrap">
-  <div class="kicker">Start a site</div>
-  <h2>Set up your club's page.</h2>
-  <p class="sub">A student leader or the club's teacher can send this. An admin approves the club once, then it's yours to run.</p>
-  <div class="formgrid">
-    <form id="f">
-      <label>Club name<input type="text" id="name" required placeholder="Chess Club"></label>
-      <div class="addr" id="addr">brophyprep.club/<b>yourclub</b></div>
-      <label class="later">Teacher moderator's email<input type="email" required placeholder="name@brophyprep.org"></label>
-      <label class="later">Other students who can edit <span class="opt">(school emails, separated by commas)</span><input type="text" placeholder="jsmith27@brophybroncos.org, …"></label>
-      <div><div class="lab">How will you build it?</div>
-        <div class="opts" id="way">
-          <label><input type="radio" name="w" value="a" checked>A<small>Google Site</small></label>
-          <label><input type="radio" name="w" value="b">B<small>AI builds it</small></label>
-          <label><input type="radio" name="w" value="c">C<small>My own</small></label>
-        </div></div>
-      <div id="fa" class="later"><label>Link to your Google Site <span class="opt">(can add later)</span><input type="url" placeholder="https://sites.google.com/…"></label></div>
-      <div id="fbc" class="later" hidden>
-        <div class="lab">Where does the code live?</div>
-        <div class="opts two" id="repo">
-          <label><input type="radio" name="r" value="new" checked>Give us a repo<small>We make one, set up and shared with you</small></label>
-          <label><input type="radio" name="r" value="own">Use our own repo<small>You already have a site on GitHub</small></label>
-        </div>
-        <div id="fown" hidden style="margin-top:16px"><label>Your repo<input type="text" placeholder="github.com/you/your-club-site"></label></div>
-        <label style="margin-top:16px">Your GitHub username<input type="text" placeholder="octocat"></label>
-        <label style="margin-top:16px">Others who need full access <span class="opt">(GitHub usernames, separated by commas)</span><input type="text" placeholder="username1, username2"></label>
-      </div>
-      <button class="btn primary big">Send for approval</button>
-      <div class="sent" id="sent">Sent. An admin will look at it and email you. (Concept page: nothing was actually sent.)</div>
-    </form>
-    <div>
-      <div class="browser">
-        <div class="bar"><i></i><i></i><i></i>&nbsp;brophyprep.club/<span id="addr2">yourclub</span></div>
-        <div class="page"><a class="back" href="#top"><span class="seal sm">B</span>brophyprep.club</a></div>
-      </div>
-      <p class="note" style="margin-top:14px">The link back home sits at the bottom middle of the page. Starter repos come with it. For Google Sites and your own site it's a nice extra, not a rule.</p>
-      <p class="note">One line adds it: <code>&lt;script src="https://brophyprep.club/back.js"&gt;&lt;/script&gt;</code></p>
-    </div>
-  </div>
-</div></section>
-</main>
-
-<footer><div class="wrap">
-  <span class="mark"><span class="seal">B</span>brophyprep<b>.club</b></span>
-  <span>Clubs at Brophy College Preparatory · 4701 N Central Ave, Phoenix</span>
-  <span>The school's main site is <a href="https://www.brophyprep.org">brophyprep.org</a></span>
-  <span><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span>
-</div></footer>
-<div class="toast" id="toast"></div>
-
-<script src="clubs.js?v=12"></script>
-<script src="art.js?v=12"></script>
-<script>
-const CAT={"STEM & build":"#2a72a0","Service & justice":"#2d7045","Culture & faith":"#6450ab","Arts & media":"#b9348a","Business & civics":"#98701c","Sports & outdoors":"#b0532a","Games & hobbies":"#4a6a7a"};
-const $=s=>document.querySelector(s);
-const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const mono=n=>{const w=n.replace(/\([^)]*\)/g,"").replace(/\b(Brophy|The|Club|of|and|for|de)\b/g,"").match(/[A-Za-z0-9]+/g)||["?"];return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
-const badge=(k,cls="")=>k.logo?`<img class="logo ${cls}" src="${k.logo}" alt="">`:`<span class="logo mono ${cls}" style="--b:${CAT[k.cat]}">${mono(k.name)}</span>`;
-const meets=k=>[k.per&&"Meets "+k.per,k.room].filter(Boolean).join(" · ");
-["#n1","#n3"].forEach(s=>$(s).textContent=CLUBS.length);
-
-/* clubs with a site: picture cards */
-const sited=CLUBS.filter(k=>k.url);
-$("#n2").textContent=sited.length+" so far";
-let MIR=false, CFG={}, ME=null;
-const siteHref=k=>MIR?`/${k.slug}/`:k.url, siteTarget=()=>MIR?"":' target="_blank" rel="noopener"';
-function drawCards(){$("#grid").innerHTML=sited.map(k=>`<a class="club" style="--b:${CAT[k.cat]}" href="${siteHref(k)}"${siteTarget()}>
-  <div class="pic${k.img?"":" nopic"}">${k.img?`<img src="${k.img}" alt="${esc(k.name)} website" loading="lazy">`:badge(k,"inl big")}</div>
-  <div class="body">${badge(k)}<h3>${esc(k.name)}</h3><p class="clamp">${esc(k.blurb)}</p>
-  <div class="path"><span>brophyprep.club/<b>${k.slug}</b></span><span class="arrow">→</span></div></div></a>`).join("")
-  +`<a class="club ghost" style="--b:var(--red)" href="#start"><div><h3>Your club here</h3><p>Every club on the list below can have a page. Setting one up takes about ten minutes.</p><div class="path"><span>Start a site <span class="arrow">→</span></span></div></div></a>`;}
-drawCards();
-
-/* the full directory */
-let cat="All", per="";
-function draw(){
-  const q=$("#q").value.trim().toLowerCase();
-  const list=CLUBS.filter(k=>(cat==="All"||k.cat===cat)&&(!per||k.per===per)&&(k.name+" "+k.blurb+" "+k.room+" "+k.cat).toLowerCase().includes(q));
-  $("#count").textContent=list.length===CLUBS.length?"":list.length+" of "+CLUBS.length+" clubs";
-  $("#dir").innerHTML=list.map(k=>`<button class="item" data-s="${k.slug}" style="--b:${CAT[k.cat]}">${badge(k,"inl")}
-    <span class="it"><b>${esc(k.name)}</b><small>${esc(meets(k))}</small><span class="clamp">${esc(k.blurb)}</span></span>${k.url?'<span class="has">Site</span>':''}</button>`).join("")
-    ||`<div class="empty">No club matches that. <a href="#start">Start one</a>.</div>`;
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fdf7eb"><title>Brophy Clubs and Activities · brophyprep.club</title>
+<meta name="description" content="Every club at Brophy College Preparatory: what it does, when and where it meets, and its website."><link rel="canonical" href="https://brophyprep.club/">
+<script>/* sections that live on the club-site page keep their old addresses */
+(()=>{const q=new URLSearchParams(location.search);if(q.get("claim"))location.replace("/classic"+location.search+"#start");else if(["#start","#how","#manage","#intramurals"].includes(location.hash))location.replace("/classic"+location.search+location.hash);else if(location.hash==="#all")history.replaceState(null,"",location.pathname+location.search+"#clubs")})()</script>
+<link rel="preload" href="/new/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Figtree;src:url(/new/figtree-latin-wght-normal.woff2);font-weight:300 900;font-display:swap}
+@font-face{font-family:Young;src:url(/new/young-serif-latin-400-normal.woff2);font-display:swap}
+*{box-sizing:border-box}
+:root{--paper:#fdf7eb;--ink:#252730;--red:#982236;--rule:#dccfb8;scroll-padding-top:84px}
+html{background:var(--paper)}
+body{color:var(--ink);margin:0;font:16px/1.45 Figtree,Arial,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3{font-family:Young,Georgia,serif;font-weight:400;letter-spacing:-.025em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #165781;outline-offset:4px;border-radius:6px}
+[hidden]{display:none!important}
+header{position:fixed;top:0;left:0;right:0;z-index:9;height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(20px,3.4vw);transition:background .25s,box-shadow .25s}
+header.on{background:#fdf7ebf5;box-shadow:0 1px 0 var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;font:23px Young,Georgia,serif;color:var(--red);letter-spacing:-.02em}
+nav{white-space:nowrap;display:flex;align-items:center;gap:26px;font-weight:700;font-size:16px}
+nav a{padding:10px 0;border-bottom:2px solid transparent}
+nav a[aria-current],nav a:hover{color:var(--red);border-color:currentColor}
+#goWalk{border:1.5px solid var(--red);color:var(--red);border-radius:30px;padding:9px 18px;background:#fdf7ebcc}
+#goWalk:hover,#goWalk[aria-current]{color:#fff;background:var(--red)}
+#sites{position:relative;margin-top:clamp(-6vw,100svh - 60.5vw,0px);overflow:clip;background:linear-gradient(#fbf4e6 10%,#e4e2bd 17%,#cfd3a4 22%,#c9cf9d 36%,#d3d6b0 50%,#e3cf9c 60%,#e9b08a 71%,#7c6c93 79%,#3c4473 84%,#343d6b 90%,#ecd2bd 95%,#fdf7eb)}
+#sites>picture:not(.mv),#sites>picture:not(.mv) img{display:block;width:100%}#sites>picture:not(.mv) img{height:auto;margin-bottom:-1px}
+h1{position:absolute;z-index:2;left:5.2%;top:12.4vw;width:min(560px,45vw);font-size:clamp(34px,5.1vw,98px);line-height:1.04;color:#2b1c26;text-wrap:balance}
+@media(min-width:1500px){h1{width:39vw}}
+.mv{position:absolute;pointer-events:none}.mv img{display:block;width:100%;height:auto;animation:var(--a) 5s ease-in-out infinite alternate paused}
+.mv.go img{animation-play-state:running}
+#m-truck{--a:hop}#m-truck img{animation-duration:1.5s}#m-plane{--a:bank}#m-plane img{animation-duration:6s}#m-drone{--a:hover}#m-drone img{animation-duration:3.4s}#m-satellite{--a:drift}#m-satellite img{animation-duration:14s}
+@keyframes hop{from{transform:translateY(5%) rotate(1.5deg)}to{transform:translateY(-6%) rotate(-3deg)}}
+@keyframes bank{from{transform:translate(1.5%,3%) rotate(1deg)}to{transform:translate(-2%,-5%) rotate(-2deg)}}
+@keyframes hover{0%{transform:translate(-2%,2%) rotate(-1.6deg)}50%{transform:translate(1%,-4%)}100%{transform:translate(3%,1%) rotate(1.8deg)}}
+@keyframes drift{from{transform:translate(-2%,2%) rotate(-5deg)}to{transform:translate(3%,-3%) rotate(6deg)}}
+.thing{position:absolute;z-index:1;border-radius:40px}
+.card{scroll-margin:20px;position:absolute;z-index:3;max-width:min(17.5vw,270px);width:max-content;padding:11px 17px 12px;border-radius:14px;background:#fffaf0f2;box-shadow:0 1px 0 #fff inset,0 10px 24px -10px #3a24187a,0 1px 3px #3a241833;transition:transform .2s,box-shadow .2s}
+.card strong{display:block;font:400 clamp(18px,1.5vw,23px)/1.18 Young,Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+.card span{display:inline-block;margin-top:4px;font-weight:750;font-size:15.5px;color:var(--red)}
+.card i{font-style:normal}
+.card:hover,.thing:hover+.card,.card:focus-visible{transform:translateY(-4px);box-shadow:0 1px 0 #fff inset,0 18px 30px -12px #3a241899}
+.card:hover span,.thing:hover+.card span{text-decoration:underline;text-underline-offset:3px}
+#s-fpv{left:36.667%;top:21.130%}#h-fpv{left:9.722%;top:20.621%;width:27.083%;height:7.062%}#s-rc{left:67.778%;top:32.034%}#h-rc{left:65.972%;top:25.141%;width:25.694%;height:6.497%}#s-robotics{left:35.694%;top:33.107%}#h-robotics{left:6.250%;top:33.333%;width:29.167%;height:7.627%}#s-ai-innovation-council{left:56.389%;top:38.588%}#h-ai-innovation-council{left:70.833%;top:37.006%;width:25.694%;height:9.605%}#s-theatre{left:33.194%;top:47.627%}#h-theatre{left:6.944%;top:44.633%;width:25.694%;height:8.192%}#s-speech-debate{left:55.278%;top:55.141%}#h-speech-debate{left:74.306%;top:49.435%;width:17.361%;height:8.475%}#s-blam{left:32.639%;top:55.085%}#h-blam{left:6.944%;top:55.085%;width:25.694%;height:8.192%}#s-roundup{left:55.278%;top:64.576%}#h-roundup{left:68.750%;top:62.147%;width:25.694%;height:6.780%}#s-racing{left:11.806%;top:74.407%}#h-racing{left:19.444%;top:69.774%;width:25.000%;height:4.237%}#s-aviation{left:60.417%;top:77.797%}#h-aviation{left:59.028%;top:71.469%;width:30.556%;height:6.497%}#s-cubesat{left:27.083%;top:89.266%}#h-cubesat{left:35.417%;top:82.486%;width:29.167%;height:9.322%}#m-drone{left:9.093%;top:20.056%;width:27.648%}#m-truck{left:64.996%;top:23.831%;width:26.953%}#m-plane{left:57.704%;top:71.328%;width:33.203%}#m-satellite{left:34.071%;top:81.85%;width:31.858%}
+#clubs{position:relative;padding:14px 0 30px}
+.wrap{width:min(1240px,90%);margin:auto}
+h2{font-size:clamp(36px,4.4vw,62px);line-height:1.05}
+.top{display:flex;align-items:end;justify-content:space-between;gap:16px;padding-bottom:18px}
+#count{font-weight:700}
+.find{display:flex;flex-wrap:wrap;gap:10px}
+.find input,.find select{min-height:52px;padding:0 16px;border:1.5px solid #a8987c;background:#fffdf6;border-radius:12px;min-width:0}
+.find input{flex:1 1 300px;font-size:17px}
+.group{position:relative}
+.scene{height:clamp(190px,20vw,330px);background:right bottom/auto 100% no-repeat;display:flex;align-items:center;margin-bottom:0}
+.scene h3{font-size:clamp(30px,3.6vw,52px);line-height:1.08;max-width:8.5em}
+.group:nth-child(even) .scene{background-position:left bottom}.group:nth-child(even) .scene .wrap{display:flex;justify-content:flex-end}
+.rows{columns:3;column-gap:36px}
+.found .scene{height:clamp(150px,17vw,250px);background-size:auto 150%;background-position:right 78%;-webkit-mask:linear-gradient(#0000,#000 16%,#000 82%,#0000);mask:linear-gradient(#0000,#000 16%,#000 82%,#0000)}
+.found .group:nth-child(even) .scene{background-position:left 78%}
+details{break-inside:avoid;border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:60px 1fr 18px;gap:12px;align-items:center;padding:5px 0;min-height:70px}
+summary::-webkit-details-marker{display:none}
+summary img{width:60px;height:60px;display:block;transition:transform .25s}
+summary:hover img{transform:rotate(-4deg) scale(1.06)}
+summary strong{display:block;font:400 18px/1.18 Young,Georgia,serif;letter-spacing:-.015em}
+summary span span{font-size:15px;color:#5f5242}
+summary:after{content:'+';font-size:25px;color:var(--red);line-height:1;text-align:center}
+details[open] summary:after{content:'−'}
+summary:hover strong,details[open] strong{color:var(--red)}
+.more{padding:0 0 16px 72px}.more p{max-width:62ch;margin-bottom:10px}
+#note{position:fixed;left:50%;bottom:22px;z-index:8;width:min(440px,calc(100vw - 28px));background:#fffaf0;border-radius:16px;padding:16px 46px 16px 20px;box-shadow:0 0 0 1px var(--rule),0 24px 50px -20px #3a2418aa;transform:translateX(-50%)}#note b{display:block;font:400 20px/1.2 Young,Georgia,serif;margin-bottom:4px}#note div{display:flex;align-items:center;gap:20px;margin-top:12px}#note .btn{margin:0;min-height:44px;padding:0 20px;font-size:16px}#note button{background:none;border:0;font-weight:750;min-height:44px;cursor:pointer;padding:0 4px}#note .x{position:absolute;top:6px;right:8px;width:40px;font-size:24px;line-height:1}
+.more a{font-weight:800;color:var(--red);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}
+#empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 0 40px}#empty img{width:min(330px,74vw);height:auto}
+#empty p{font:24px Young,Georgia,serif}#empty button{min-height:46px;padding:0 20px;border-radius:30px;border:1.5px solid var(--red);background:none;color:var(--red);font-weight:750;cursor:pointer}
+#door{position:relative;background:#e9dcc0}#door picture,#door picture img{display:block;width:100%;height:auto}
+#door .in{position:absolute;left:5.2%;top:33%;width:32%}
+#door h2{color:#2b1c26}
+.btn{display:inline-flex;align-items:center;min-height:54px;margin-top:18px;padding:0 28px;border-radius:30px;background:var(--red);color:#fff;font-weight:750;font-size:18px}.btn:hover{background:#7d1829}
+#door .arch{position:absolute;left:39%;top:18%;width:47%;height:60%}
+footer{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:16px;padding:0 max(20px,5.2%) clamp(14px,2.4vw,34px);font-weight:750;color:#7d1829}
+footer span{display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:26px}footer a{padding:10px 0}footer a:hover{text-decoration:underline}
+#walk{padding-top:72px}
+#flat{min-height:calc(100dvh - 72px);display:grid;place-content:center start;padding:40px max(24px,8vw);background:#e9dcc0 url(/new/art/end.webp) 60% 62%/cover}#flat div{background:#fffaf0f2;border-radius:16px;padding:26px 30px;max-width:460px}#flat h2{font-size:36px;margin-bottom:8px}
+iframe{display:block;width:100%;height:calc(100dvh - 72px);border:0;background:#e9dcc0}
+@media(max-width:1000px){.rows{columns:2;column-gap:28px}.card{padding:7px 12px 8px;border-radius:12px;max-width:19vw}.card strong{font-size:17px}.card span{margin-top:1px;font-size:15px}}
+@media(max-width:640px){
+#sites{margin-top:0;background:linear-gradient(#fbf4e6 10%,#cfd3a4 17%,#c9cf9d 34%,#d3d6b0 48%,#e3cf9c 58%,#e9b08a 70%,#7c6c93 78%,#3c4473 84%,#343d6b 91%,#ecd2bd 96%,#fdf7eb)}
+h1{left:5.6%;top:16vw;width:88%;font-size:clamp(34px,11.4vw,92px);line-height:1.03}
+.card{max-width:41vw;padding:9px 13px 10px;border-radius:13px}.card strong{font-size:clamp(16px,4.5vw,28px);line-height:1.14}.card span{font-size:clamp(15px,3.9vw,20px)}
+#s-fpv{left:6.154%;top:24.908%}#h-fpv{left:2.564%;top:19.787%;width:44.872%;height:4.656%}#s-rc{left:57.692%;top:31.057%}#h-rc{left:52.564%;top:24.927%;width:44.872%;height:4.656%}#s-robotics{left:3.846%;top:36.663%}#h-robotics{left:2.564%;top:31.426%;width:44.872%;height:5.044%}#s-ai-innovation-council{left:53.333%;top:42.541%}#h-ai-innovation-council{left:52.564%;top:35.015%;width:44.872%;height:7.177%}#s-theatre{left:7.692%;top:49.001%}#h-theatre{left:5.128%;top:42.483%;width:41.026%;height:6.014%}#s-speech-debate{left:55.128%;top:54.297%}#h-speech-debate{left:57.692%;top:47.430%;width:41.026%;height:6.596%}#s-blam{left:6.667%;top:59.476%}#h-blam{left:2.564%;top:53.734%;width:44.872%;height:5.238%}#s-roundup{left:53.846%;top:65.354%}#h-roundup{left:52.564%;top:60.427%;width:44.872%;height:4.656%}#s-racing{left:5.641%;top:71.193%}#h-racing{left:5.128%;top:67.119%;width:43.590%;height:3.686%}#s-aviation{left:55.641%;top:75.790%}#h-aviation{left:51.282%;top:70.514%;width:47.436%;height:4.462%}#s-cubesat{left:19.231%;top:89.331%}#h-cubesat{left:17.949%;top:81.765%;width:64.103%;height:8.147%}#m-drone{left:1.674%;top:19.444%;width:46.908%}#m-truck{left:51.637%;top:24.539%;width:46.983%}#m-plane{left:49.789%;top:70.651%;width:50.679%}#m-satellite{left:15.008%;top:81.623%;width:69.985%}
 }
-$("#chips").innerHTML=["All",...Object.keys(CAT)].map(c=>`<button class="chip" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
-$("#chips").onclick=e=>{if(!e.target.matches(".chip"))return;cat=e.target.textContent;
-  document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.textContent===cat));draw()};
-$("#per").onclick=e=>{if(e.target.dataset.p===undefined)return;per=e.target.dataset.p;
-  document.querySelectorAll("#per button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===per));draw()};
-$("#q").oninput=draw; draw();
-
-/* club detail */
-$("#dir").onclick=e=>{const b=e.target.closest(".item");if(b)openDetail(b.dataset.s)};
-function openDetail(s){const k=CLUBS.find(c=>c.slug===s);if(!k)return;
-  $("#dlgin").innerHTML=`<button class="x" aria-label="Close" onclick="dlg.close()">×</button>
-   <div class="dh" style="--b:${CAT[k.cat]}">${badge(k,"inl big")}<div><span class="tagc">${esc(k.cat)}</span><h3>${esc(k.name)}</h3></div></div>
-   <dl><div><dt>Meets</dt><dd>${k.per||"Ask the moderator"}</dd></div><div><dt>Where</dt><dd>${esc(k.room)||"TBD"}</dd></div>${k.mod?`<div><dt>Moderator</dt><dd>${esc(k.mod)}</dd></div>`:""}</dl>
-   <p>${esc(k.blurb)}</p>
-   <div class="addr">brophyprep.club/<b>${k.slug}</b></div>
-   <div class="da">${k.url?`<a class="btn primary" href="${siteHref(k)}"${siteTarget()}>Visit the site →</a>`:`<button class="btn primary" onclick="claim('${k.slug}')">Run this club? Set up its page</button>`}<button class="btn" onclick="dlg.close()">Close</button></div>`;
-  $("#dlg").showModal()};
-$("#dlg").onclick=e=>{if(e.target===$("#dlg"))$("#dlg").close()};
-function claim(s){const k=CLUBS.find(c=>c.slug===s);if($("#dlg").open)$("#dlg").close();$("#name").value=k.name;$("#addr").innerHTML=`brophyprep.club/<b>${k.slug}</b>`;$("#addr2").textContent=k.slug;$("#start").scrollIntoView()}
-
-/* signed-in sample views */
-let assets={logo:"img/fpv-logo.svg",card:"img/fpv-card.jpg"};
-function upAsset(inp,which){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{assets[which]=r.result;showRole('leader');
-  document.querySelectorAll(which==="logo"?'#grid a[href*="brophy-fpv-club"] .logo, .item[data-s=fpv] .logo':'#grid a[href*="brophy-fpv-club"] .pic img').forEach(i=>i.src=r.result);
-  toast("Updated on this page only. (Concept: nothing was uploaded.)")};r.readAsDataURL(f)}
-let editors=["you@brophybroncos.org","teacher@brophyprep.org"];
-const VIEWS={
- me:()=>`<div class="row"><div class="t"><b>Signed in as ${esc(ME.name)}</b><small>${esc(ME.email)} · ${ME.clubs.length?ME.clubs.length+" club"+(ME.clubs.length>1?"s":""):"no clubs yet"}</small></div><a class="btn sm primary" href="${dash()}">Open your dashboard</a></div>`,
- visitor:()=>`<div class="row"><div class="t"><b>Anyone can look around.</b><small>Sign in with your Brophy Google account to manage a club page or start one.</small></div><button class="btn sm" onclick="openSignin()">Sign in with Google</button></div>`,
- leader:()=>`<div class="row"><img class="logo inl" src="img/fpv-logo.svg" alt=""><div class="t"><b>FPV Club</b><small>brophyprep.club/fpv</small></div><span class="pill ok">Live</span><a class="btn sm primary" href="edit/fpv/">Edit the text</a><a class="btn sm" href="https://elmagoct.github.io/brophy-fpv-club/" target="_blank" rel="noopener">View site</a></div>
-  <div class="row"><div class="t"><b>Club assets</b><small>Your logo and the picture on your card. Upload them here, or keep <span class="mono">logo</span> and <span class="mono">card</span> files in a <span class="mono">brophyprep</span> folder of your repo and pull them in.</small>
-    <div class="assets"><figure><img id="aLogo" src="${assets.logo}" alt="Logo"><figcaption>Logo</figcaption></figure><figure class="wide"><img id="aCard" src="${assets.card}" alt="Card picture"><figcaption>Card picture</figcaption></figure></div></div>
-    <label class="btn sm">Upload logo<input type="file" accept="image/*" hidden onchange="upAsset(this,'logo')"></label>
-    <label class="btn sm">Upload picture<input type="file" accept="image/*" hidden onchange="upAsset(this,'card')"></label>
-    <button class="btn sm" onclick="toast('Concept page: this would copy logo and card from the club\'s GitHub repo.')">Pull from GitHub</button></div>
-  <div class="row"><div class="t"><b>Who can edit</b><small>Add another student or teacher by school email.</small>
-    <div class="people">${editors.map((e,i)=>`<span class="person">${e}${i>1?`<button aria-label="Remove ${e}" onclick="editors.splice(${i},1);showRole('leader')">×</button>`:''}</span>`).join("")}</div></div>
-    <form class="add" onsubmit="event.preventDefault();const v=this.e.value.trim();if(v){editors.push(v);showRole('leader')}"><input name="e" type="email" placeholder="classmate@brophybroncos.org" aria-label="Email to add"><button class="btn sm">Add</button></form></div>`,
- admin:()=>`<div class="row"><div class="t"><b>New club · Chess Club</b><small>Wants brophyprep.club/chess · Google Site · sent by a student, teacher listed</small></div><button class="btn sm primary">Approve</button><button class="btn sm">Send back</button></div>
-  <div class="row"><div class="t"><b>New club · Mock Trial</b><small>Wants brophyprep.club/mocktrial · AI-built · asked for a repo, 2 GitHub usernames</small></div><button class="btn sm primary">Approve and make the repo</button><button class="btn sm">Send back</button></div>`
-};
-function showRole(r){
-  $("#panel").innerHTML=VIEWS[r]();document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===r))}
-$("#seg").onclick=e=>e.target.dataset.r&&showRole(e.target.dataset.r); showRole("leader");
-
-/* form */
-const RESERVED=["admin","api","login","signin","start","setup","edit","back","assets","img","www","help","about"];
-$("#name").oninput=e=>{
-  const s=e.target.value.toLowerCase().replace(/\b(club|team|the|brophy)\b/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"yourclub";
-  const taken=RESERVED.includes(s)||CLUBS.some(k=>k.slug===s&&k.url);
-  $("#addr").innerHTML=`brophyprep.club/<b>${s}</b>${taken?' <span class="bad">· taken, pick another name</span>':''}`;
-  $("#addr2").textContent=s;
-};
-$("#way").onchange=e=>{const a=e.target.value==="a";$("#fa").hidden=!a;$("#fbc").hidden=a};
-$("#repo").onchange=e=>{$("#fown").hidden=e.target.value!=="own"};
-{const c=new URLSearchParams(location.search).get("claim");if(c&&CLUBS.some(k=>k.slug===c))setTimeout(()=>claim(c),50)}
-$("#f").onsubmit=e=>{e.preventDefault();
-  if(!CFG.account){$("#sent").style.display="block";return}
-  // The real form is on the dashboard, after sign-in. Only the club and the choice travel in the link.
-  const s=$("#addr2").textContent,k={a:"google",b:"ai",c:"own"}[document.querySelector("#way input:checked").value];
-  location.href=dash()+"?add="+encodeURIComponent(CLUBS.some(c=>c.slug===s)?s:"")+"&kind="+k};
-function goLive(){document.querySelectorAll("#f .later").forEach(e=>e.hidden=true);document.querySelectorAll("#f .later input").forEach(i=>i.required=false);
-  $("#f .btn.big").textContent="Continue: sign in and finish";
-  (CFG.live||[]).forEach(s=>{const k=CLUBS.find(c=>c.slug===s);if(k&&!k.url){k.url=CFG.main+"/"+s+"/";sited.push(k)}});$("#n2").textContent=sited.length+" so far";
-  const c=new URLSearchParams(location.search).get("club");if(c&&CLUBS.some(k=>k.slug===c))setTimeout(()=>openDetail(c),80)}
-$("#playclubs").innerHTML=CLUBS.filter(k=>/pickleball|ping pong|spikeball|ultimate|rugby|water polo|lifting|climbing|archery|golf/i.test(k.name)).map(k=>`<button class="chip" onclick="openDetail('${k.slug}')">${esc(k.name.replace(/^(Brophy|Bronco|The) /,""))}</button>`).join("");
-
-/* The background: watercolour paintings of what Brophy clubs do, painted for this page. They sit on three depths
-   that slide at different speeds as you scroll, drift a little by themselves, and lean toward the pointer.
-   With "reduce motion" switched on they hold still. */
-(function(){
-  const box=$("#collage");if(!box||typeof ART==="undefined"||!ART.length)return;
-  const still=matchMedia("(prefers-reduced-motion: reduce)").matches, phone=innerWidth<760;
-  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const order=ART.map((a,i)=>i).sort(()=>rnd()-.5);
-  function lay(){
-    seed=7;const vh=innerHeight,S=Math.max(0,document.documentElement.scrollHeight-vh);let k=0,html='<div class="wash"></div>';
-    // three depths: far ones are small, faint and slow; near ones are big, bright and fast. Each depth gets
-    // enough paintings to last the whole page, so there is always something sliding past.
-    [[.14,phone?74:120,.34],[.32,phone?104:170,.55],[.58,phone?140:240,.8]].forEach(([depth,size,op],L)=>{
-      const span=vh+S*depth, n=Math.min(phone?16:46,Math.round(span/(phone?300:190)));
-      for(let i=0;i<n;i++){
-        const a=ART[order[k++%order.length]], w=size*(.8+rnd()*.45);
-        const x=-4+((i*37+L*23)%100)/100*88+rnd()*8, y=(i+.15+rnd()*.7)/n*span;
-        html+=`<i style="left:${x.toFixed(1)}%;top:${y.toFixed(0)}px;width:${w.toFixed(0)}px;--d:${depth};--o:${op}"><img src="img/art/${a[0]}" width="${a[1]}" height="${a[2]}" alt="" loading="${y<vh*1.5?"eager":"lazy"}" decoding="async" style="--r:${(rnd()*18-9).toFixed(1)}deg;animation-duration:${(8+rnd()*10).toFixed(1)}s;animation-delay:-${(rnd()*12).toFixed(1)}s"></i>`;
-      }});
-    box.innerHTML=html;laidAt=document.documentElement.scrollHeight;
-    // each painting fades in once its picture has arrived, so nothing pops
-    box.querySelectorAll("img").forEach(im=>{const on=()=>im.parentNode.classList.add("in");im.complete&&im.naturalWidth?on():im.addEventListener("load",on,{once:true})});
-    setTimeout(()=>box.classList.add("ready"),40);
+@media(max-width:760px){nav .acct{display:none}}
+@media(max-width:640px){
+header{height:58px;padding:0 14px;gap:8px}:root{scroll-padding-top:68px}
+.brand span{display:none}.brand svg{height:34px;width:27px}
+nav{font-size:15.5px;gap:18px}#goWalk{padding:8px 12px}
+.wrap{width:91%}.rows{columns:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:14px}details[open]{grid-column:1/-1}summary{grid-template-columns:46px 1fr;gap:9px;min-height:74px}summary:after{content:none!important}summary img{width:46px;height:46px}summary strong{font-size:16px;overflow-wrap:anywhere}summary span span{font-size:14px;line-height:1.25;display:block}
+.scene,.found .scene{height:calc(55vw + 30px);align-items:flex-start;background-size:100% auto!important;background-position:center bottom!important;margin-bottom:0;padding-top:20px}
+.found .scene{height:calc(55vw + 16px);padding-top:6px;-webkit-mask:none;mask:none}
+.group .scene .wrap{display:block!important;margin:0 auto}.scene h3{font-size:30px;max-width:none}
+.find select{flex:1 1 130px}
+.more{padding-left:0}
+#door .in{top:27%;left:6%;width:88%;display:none}#door .in.p{display:block;top:81%;z-index:1}
+#door h2{font-size:38px}.btn{margin-top:12px}
+#door .arch{left:14%;width:72%;top:33%;height:38%}
+#door{margin-bottom:158px}footer{display:block;text-align:center;top:calc(100% - 40px);bottom:auto;height:198px;padding:34px 16px 0;background:linear-gradient(transparent,#ecdebe 40px)}footer span{justify-content:center;column-gap:22px}#note{padding:14px 44px 12px 18px;bottom:14px;font-size:15.5px;line-height:1.4}#note b{font-size:17px}#note div{margin-top:8px;gap:12px}#note .btn{padding:0 16px;font-size:15px;white-space:nowrap}#note button{white-space:nowrap}#walk{padding-top:58px}iframe{height:calc(100dvh - 58px)}
+}
+@media(max-width:374px){nav{gap:12px;font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){.mv img{animation:none}*{transition:none!important}}
+</style>
+<header id="bar">
+<a class="brand" href="#sites" aria-label="Brophy Clubs"><svg width="32" height="42" viewBox="0 0 36 48" aria-hidden="true"><path fill="currentColor" d="M17 0h2v3h3v2h-3v3q7 2 7 10h3v3h-2v9h3v3h-2v11h6v3H2v-3h6V33H6v-3h3v-9H7v-3h3q0-8 7-10Z"/><path fill="#fcf6e9" d="M13 29v-5a2 2 0 0 1 4 0v5zm6 0v-5a2 2 0 0 1 4 0v5zm-5 15v-6a4 4 0 0 1 8 0v6z"/></svg><span>Brophy Clubs</span></a>
+<nav aria-label="Main"><a href="#sites">Websites</a><a href="#clubs">All clubs</a><a href="#walk" id="goWalk">Walk Around</a><a class="acct" href="https://my.brophyprep.club/manage/">Sign in</a></nav>
+</header>
+<main id="directory">
+<section id="sites" aria-label="Club websites">
+<picture><source media="(max-width:640px)" srcset="/new/art/land-p0.webp?v=54315f" width="1326" height="1768"><img src="/new/art/land-d0.webp?v=8a5215" width="2304" height="1152" alt="" fetchpriority="high"></picture><picture><source media="(max-width:640px)" srcset="/new/art/land-p1.webp?v=07e81a" width="1326" height="1768"><img src="/new/art/land-d1.webp?v=2119b7" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="/new/art/land-p2.webp?v=4515f1" width="1326" height="1768"><img src="/new/art/land-d2.webp?v=a0bcfd" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="/new/art/land-p3.webp?v=4f47a2" width="1326" height="1768"><img src="/new/art/land-d3.webp?v=b93b19" width="2304" height="1152" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="/new/art/land-p4.webp?v=e223bc" width="1326" height="1691"><img src="/new/art/land-d4.webp?v=edbb98" width="2304" height="1056" alt="" loading="lazy" decoding="async"></picture>
+<h1>Brophy Clubs and Activities</h1>
+<picture class="mv" id="m-drone"><source media="(max-width:640px)" srcset="/new/art/drone-p.webp?v=2ba846" width="622" height="468"><img src="/new/art/drone-d.webp?v=a50b75" width="637" height="480" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-truck"><source media="(max-width:640px)" srcset="/new/art/truck-p.webp?v=70153d" width="623" height="425"><img src="/new/art/truck-d.webp?v=5bcad0" width="621" height="423" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-plane"><source media="(max-width:640px)" srcset="/new/art/plane-p.webp?v=db2963" width="672" height="350"><img src="/new/art/plane-d.webp?v=f790d3" width="765" height="400" alt="" loading="lazy" decoding="async"></picture><picture class="mv" id="m-satellite"><source media="(max-width:640px)" srcset="/new/art/satellite-p.webp?v=86bd15" width="928" height="739"><img src="/new/art/satellite-d.webp?v=9ef045" width="734" height="584" alt="" loading="lazy" decoding="async"></picture>
+<ul>
+<li><a class="thing" id="h-fpv" href="https://elmagoct.github.io/brophy-fpv-club/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-fpv" href="https://elmagoct.github.io/brophy-fpv-club/" target="_blank" rel="noopener noreferrer"><strong>FPV Drone Photography</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-rc" href="https://elmagoct.github.io/brophy-rc-club/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-rc" href="https://elmagoct.github.io/brophy-rc-club/" target="_blank" rel="noopener noreferrer"><strong>Radio Control (RC) Club</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-robotics" href="https://sites.google.com/brophyprep.org/broncobots/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-robotics" href="https://sites.google.com/brophyprep.org/broncobots/" target="_blank" rel="noopener noreferrer"><strong>Broncobotics</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-ai-innovation-council" href="https://brophyprep.club/ai-innovation-council/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-ai-innovation-council" href="https://brophyprep.club/ai-innovation-council/" target="_blank" rel="noopener noreferrer"><strong>AI Innovation Council</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-theatre" href="https://sites.google.com/brophyprep.org/brophy-theatre" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-theatre" href="https://sites.google.com/brophyprep.org/brophy-theatre" target="_blank" rel="noopener noreferrer"><strong>Brophy Theatre</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-speech-debate" href="https://sites.google.com/brophyprep.org/bcp-xcp-forensics" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-speech-debate" href="https://sites.google.com/brophyprep.org/bcp-xcp-forensics" target="_blank" rel="noopener noreferrer"><strong>Brophy Speech and Debate</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-blam" href="https://sites.google.com/brophyprep.org/blam" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-blam" href="https://sites.google.com/brophyprep.org/blam" target="_blank" rel="noopener noreferrer"><strong>Brophy Literary &#38; Arts Magazine</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-roundup" href="https://roundup.brophyprep.org/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-roundup" href="https://roundup.brophyprep.org/" target="_blank" rel="noopener noreferrer"><strong>The Roundup</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-racing" href="https://www.brophyracing.club/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-racing" href="https://www.brophyracing.club/" target="_blank" rel="noopener noreferrer"><strong>Brophy Racing Club</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-aviation" href="https://elmagoct.github.io/brophy-aviators/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-aviation" href="https://elmagoct.github.io/brophy-aviators/" target="_blank" rel="noopener noreferrer"><strong>Brophy Aviators</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+<li><a class="thing" id="h-cubesat" href="https://sites.google.com/brophybroncos.org/brophycubesat" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a><a class="card" id="s-cubesat" href="https://sites.google.com/brophybroncos.org/brophycubesat" target="_blank" rel="noopener noreferrer"><strong>CubeSat</strong> <span>Visit site <i aria-hidden="true">↗</i></span></a></li>
+</ul>
+</section>
+<section id="clubs">
+<div class="wrap"><div class="top"><h2>All clubs</h2><span id="count" role="status"></span></div>
+<div class="find"><input type="search" id="query" placeholder="Search by club, interest or room" aria-label="Search clubs"><select id="category" aria-label="Category"><option value="">All categories</option></select><select id="period" aria-label="Meeting period"><option value="">All periods</option></select></div></div>
+<div id="list"></div>
+<div id="empty" hidden><img src="/new/art/empty.webp" width="560" height="400" alt="" loading="lazy"><p>No matching clubs.</p><button type="button" id="clear">Clear search</button></div>
+</section>
+<section id="door" aria-label="Walk Around">
+<picture><source media="(max-width:640px)" srcset="/new/art/endp.webp" width="1092" height="2464"><img src="/new/art/end.webp" width="2304" height="2064" alt="" loading="lazy" decoding="async"></picture>
+<a class="arch" href="#walk" tabindex="-1" aria-hidden="true"></a>
+<div class="in p"><h2>Walk around</h2><a class="btn" href="#walk">Walk the arcade</a></div>
+<footer><a href="#sites">Back to the top ↑</a><span><a href="/classic#start">Start a club site</a><a class="acct" href="https://my.brophyprep.club/manage/">Sign in</a><a href="/classic#intramurals">Intramurals</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span></footer>
+</section>
+</main>
+<div id="walk" hidden></div>
+<aside id="note" aria-label="Site notice" hidden><b>This site is new and still being built.</b>Some things may change. Club leaders, you're welcome to add your club's website now.<div><a class="btn" href="/classic#start">Add your club's site</a><button type="button" data-x>Got it</button></div><button class="x" type="button" data-x aria-label="Close this notice">&times;</button></aside>
+<template id="noWalk"><div id="flat"><div><h2>Walk around</h2><p>The 3D arcade can't run on this device. Every club is still in the list.</p><a class="btn" href="#clubs">See all clubs</a></div></div></template>
+<script src="/new/directory.js?v=2"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const link=k=>'href="'+esc(k.url)+'" target="_blank" rel="noopener noreferrer"';
+// the clubs, grouped under a painted scene for each category; the scenes alternate sides
+const cats=[['Arts & media','arts'],['Sports & outdoors','sports'],['STEM & build','stem'],['Games & hobbies','games'],['Service & justice','service'],['Business & civics','business'],['Culture & faith','culture']];
+const rows=[...clubs].sort((a,b)=>a.name.localeCompare(b.name));
+const visit=k=>k.url?'<a '+link(k)+'>Visit '+esc(k.name)+' ↗</a>':'<a href="/classic?claim='+k.slug+'#start">Run this club? Set up its page</a>';
+const row=k=>'<details data-slug="'+k.slug+'"><summary><img src="/new/art/sym/'+k.slug+'.webp" width="60" height="60" alt="" loading="lazy" decoding="async"><span><strong>'+esc(k.name)+'</strong><span>'+esc([k.per,k.room].filter(Boolean).join(' · ')||'Ask the moderator')+'</span></span></summary><div class="more"><p>'+esc(k.blurb)+'</p>'+(k.mod?'<p>Moderator: '+esc(k.mod)+'</p>':'')+'<span class="go">'+visit(k)+'</span>'+'</div></details>';
+$('list').innerHTML=cats.map(([c,a])=>'<div class="group" data-cat="'+esc(c)+'"><div class="scene" data-art="'+a+'"><div class="wrap"><h3>'+esc(c)+'</h3></div></div><div class="wrap rows">'+rows.filter(k=>k.cat===c).map(row).join('')+'</div></div>').join('');
+for(const [id,field] of [['category','cat'],['period','per']])for(const v of [...new Set(rows.map(k=>k[field]).filter(Boolean))].sort())$(id).add(new Option(v,v));
+const text=Object.fromEntries(rows.map(k=>[k.slug,[k.name,k.blurb,k.room,k.mod,k.cat,k.slug].join(' ').toLowerCase()]));
+const info=Object.fromEntries(rows.map(k=>[k.slug,k]));
+const groups=[...document.querySelectorAll('.group')];
+function filter(){
+ const q=$('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean),c=$('category').value,p=$('period').value;
+ let n=0;
+ for(const g of groups){
+  let some=0;
+  for(const d of g.lastElementChild.children){
+   const k=info[d.dataset.slug],ok=(!c||c===k.cat)&&(!p||p===k.per)&&q.every(w=>text[k.slug].includes(w));
+   d.hidden=!ok;some+=ok;
   }
-  let laidAt=0;
-  lay();let w=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-w)>80){w=innerWidth;lay()}});
-  addEventListener("load",()=>{const h=document.documentElement.scrollHeight;if(Math.abs(h-laidAt)>laidAt*.2)lay()});   // only if the page turned out much taller
-  if(still)box.classList.add("still");                       // no drifting or leaning; scrolling still moves them, since you are the one moving
-  let tick=0;const set=()=>{tick=0;box.style.setProperty("--s",scrollY)};
-  addEventListener("scroll",()=>{if(!tick)tick=requestAnimationFrame(set)},{passive:true});set();
-  if(!phone&&!still)addEventListener("pointermove",e=>{box.style.setProperty("--mx",(e.clientX/innerWidth-.5).toFixed(3));box.style.setProperty("--my",(e.clientY/innerHeight-.5).toFixed(3))},{passive:true});
-})();
-function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600)}
-
-/* Signing in happens on the account address (my.brophyprep.club), never on this page. This page only asks
-   "who is signed in?" so it can show the Manage tab. On a plain file server it stays a sample. */
-const dash=()=>CFG.account+"/manage/";
-function setMe(u){ME=u;$("#signin").lastChild.textContent=u?u.name:"Sign in";
-  const n=$("#navmanage");n.hidden=!u;if(u){n.href=dash();n.textContent=(u.role==="owner"||u.role==="admin")?"Admin":"My sites"}
-  $("#segme").hidden=!u;$("#samplenote").hidden=!!u;showRole(u?"me":"leader")}
-function openSignin(){if(!CFG.account)return toast("Sign-in isn't switched on yet.");location.href=dash()}
-$("#signin").onclick=openSignin;
-(async()=>{try{const r=await fetch("/api/config");if(!r.ok)return;CFG=await r.json();MIR=!!CFG.mirror;if(CFG.account)goLive();drawCards();draw();
-  const m=await (await fetch(CFG.account+"/api/whoami",{credentials:"include"})).json();if(m.user)setMe(m.user)}catch{}})();
-</script>
-</body>
-</html>
+  g.hidden=!some;n+=some;
+ }
+ $('list').classList.toggle('found',!!(q.length||c||p));
+ $('count').textContent=n===rows.length?n+' clubs':n+' of '+rows.length;
+ $('empty').hidden=!!n;
+}
+for(const id of ['query','category','period'])$(id).oninput=filter;
+$('clear').onclick=()=>{for(const id of ['query','category','period'])$(id).value='';filter();$('query').focus()};
+filter();
+// category paintings load as they come near; the moving pieces only move while they are on screen
+const near=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const s=e.target;s.style.backgroundImage='url(/new/art/'+s.dataset.art+(innerWidth>640?'-d':'-p')+'.webp)';near.unobserve(s)}},{rootMargin:'900px 0px'});
+document.querySelectorAll('.scene').forEach(s=>near.observe(s));
+const moving=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('go',e.isIntersecting)));
+document.querySelectorAll('.mv').forEach(s=>moving.observe(s));
+// a card is only as wide as its longest line
+const fit=()=>{for(const s of document.querySelectorAll('.card strong')){s.style.width='';const r=document.createRange();r.selectNodeContents(s);s.style.width=Math.ceil(r.getBoundingClientRect().width+1)+'px'}};
+fit();document.fonts.ready.then(fit);addEventListener('resize',fit);
+const bar=()=>$('bar').classList.toggle('on',scrollY>30||!$('walk').hidden);
+addEventListener('scroll',bar,{passive:true});
+let was='',place=0;
+function route(first){
+ const tab=['#walk','#clubs'].includes(location.hash)?location.hash:'#sites',walk=tab==='#walk';
+ if(walk&&was!=='#walk')place=scrollY;
+ $('directory').hidden=walk;$('walk').hidden=!walk;
+ if(walk&&!$('walk').firstChild){
+  const f=document.createElement('iframe');
+  f.title='Walk around the Brophy arcade';f.src='/new/walk/';f.onload=()=>f.contentWindow.focus();
+  $('walk').append(f);
+ }else if(!walk)$('walk').replaceChildren();
+ mark(tab);
+ if(tab==='#clubs')$('clubs').scrollIntoView();else if(walk||first!==true||was)scrollTo(0,0);
+ was=tab;bar();
+}
+function mark(tab){for(const a of document.querySelectorAll('nav a'))a.hash===tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+let half=null;function here(){if(!$('walk').hidden){half=null;return}const d=$('clubs').getBoundingClientRect().top<innerHeight*.4;if(d!==half){half=d;mark(d?'#clubs':'#sites')}}
+addEventListener('scroll',here,{passive:true});
+// club sites open at their address here (brophyprep.club/fpv), and clubs approved since this page was made get their link
+const local=k=>{for(const a of document.querySelectorAll('#s-'+k.slug+',#h-'+k.slug)){a.href='/'+k.slug+'/';a.removeAttribute('target')}
+ const g=document.querySelector('details[data-slug="'+k.slug+'"] .go');if(g)g.innerHTML='<a href="/'+k.slug+'/">Visit '+esc(k.name)+'</a>'};
+(async()=>{try{const r=await fetch('/api/config');if(!r.ok)return;const c=await r.json();
+ if(c.mirror)for(const k of clubs)if(k.url||(c.live||[]).includes(k.slug))local(k);
+ if(!c.account)return;const w=await(await fetch(c.account+'/api/whoami',{credentials:'include'})).json();
+ if(w.user)for(const a of document.querySelectorAll('.acct'))a.textContent=['owner','admin'].includes(w.user.role)?'Admin':'My sites'}catch{}})();
+// the notice stays closed once someone has closed it
+try{if(localStorage.noteSeen!=='1')setTimeout(()=>$('note').hidden=!$('walk').hidden,700)}catch{}
+const shut=()=>{$('note').hidden=true;try{localStorage.noteSeen='1'}catch{}};
+$('note').onclick=e=>{if(e.target.closest('[data-x],a'))shut()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('note').hidden)shut()});
+// called by the walk when 3D can't start here
+window.walkFailed=()=>{if(!$('walk').hidden)$('walk').replaceChildren($('noWalk').content.cloneNode(true))};
+addEventListener('hashchange',route);
+// pressing a tab you are already on still takes you there
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();route()}});
+route(true);
+// brophyprep.club/?club=chess opens that club in the list
+{const s=new URLSearchParams(location.search).get('club'),d=s&&/^[a-z0-9-]+$/.test(s)&&document.querySelector('details[data-slug="'+s+'"]');if(d){d.open=true;const go=()=>d.scrollIntoView({block:'center'});go();addEventListener('load',go,{once:true})}}
+</script></html>

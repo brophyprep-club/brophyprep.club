@@ -733,7 +733,7 @@ async function workspace(env, url, st, me, slug) {
   return { ...w, name: club.name, prompts: clubPrompts(club, w) };
 }
 
-const RESERVED = new Set("api img edit manage docs privacy terms admin login signin signup sign-in account accounts my www mail help about start setup settings dashboard static assets css js club clubs brophy brophyprep broncos school office admissions athletics alumni giving donate principal president staff faculty security support official news calendar store".split(" "));
+const RESERVED = new Set("new classic api img edit manage docs privacy terms admin login signin signup sign-in account accounts my www mail help about start setup settings dashboard static assets css js club clubs brophy brophyprep broncos school office admissions athletics alumni giving donate principal president staff faculty security support official news calendar store".split(" "));
 // A club's site link must be a normal public https address, and not this site itself.
 function cleanSite(raw) {
   let u; try { u = new URL(String(raw).trim()); } catch { return null; }
